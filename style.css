@@ -179,7 +179,9 @@ label.fe{display:block;font-weight:500;margin-bottom:14px}label.fe span{display:
 .gew{display:flex;align-items:center;gap:12px}.gew button{width:50px;height:50px;border-radius:50%;background:var(--pane);font-size:1.53rem;text-align:center}.gew b{min-width:5.4rem;font:700 1.65rem BC,sans-serif}
 @media(min-width:700px){.zahl{font-size:6.8rem}}
 @media(max-height:680px){html.gross .pl .fbig{min-height:92px}.zahl{font-size:3.4rem}.pl .fbig{min-height:110px}.pl .mitte{gap:4px}.pl .mitte h2{font-size:1.5rem}.pl .steuer{padding:8px 18px 10px}.zg{flex-flow:row wrap;justify-content:center;gap:4px 20px}.gew{gap:8px}.gew button{width:46px;height:46px}.gew b{min-width:4.6rem;font-size:1.4rem}.pl.lauf h1,.pl.geh h1{font-size:2.3rem}.zahl.riesig{font-size:min(5.4rem,28vw)}}
-@media(max-height:700px){.b2{display:none}}
+/* Feuerwerk: eines neben dem Namen, zwei über den Bergen, wenn dort Platz ist */
+@media(min-aspect-ratio:56/100) and (max-width:600px){.mast{display:none}}
+.funk{position:absolute;right:24px;top:calc(18px + env(safe-area-inset-top));width:min(22vw,6rem);overflow:visible}.b2{display:none}@media(max-aspect-ratio:52/100) and (min-width:340px){.b2{display:inline}}
 @media(max-height:600px){.pl .blase{padding:7px 12px;font-size:.94rem;line-height:1.3}.pl.lauf .mitte>small,.pl.geh .mitte>small{display:none}.pl .kopf{padding:4px 14px}.pl .fbig{min-height:84px}}
 @media(max-width:350px){.makros{gap:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
