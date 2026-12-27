@@ -11,7 +11,8 @@ Kein Konto, kein Server, keine Werbung, keine Auswertung. Alle Daten liegen im B
 | `uebungen.js` | 148 Übungen mit Schritten, häufigem Fehler und Posen |
 | `figur.js` | zeichnet und bewegt den Menschen (Frau oder Mann, ab 60 mit grauen Haaren) |
 | `haltung.js` | falsche und richtige Haltung mit Tipp zum Ausbessern |
-| `avoki.js` | Avoki: Posen, Sprechblasen, Trainerszene, Ausbessern, Vorlesen |
+| `avoki.js` | Avoki: Posen, Sprechblasen, Trainerszene, Ausbessern |
+| `stimme.js`, `stimme/` | Avokis Stimme: Texte der Ansagen, Aufnahmen (MP3) und wo jeder Satz in der Datei steht |
 | `hilfe.js` | Avokis Gruß, Hilfe, kurze Erklärungen und Rundgang |
 | `essen.js` | Rezepte mit Zutaten und Zubereitung |
 | `lebensmittel.js` | Lebensmittel ohne Strichcode, andere Bewegung |
@@ -19,8 +20,11 @@ Kein Konto, kein Server, keine Werbung, keine Auswertung. Alle Daten liegen im B
 | `plan.js` | Trainingsplan, Energie- und Eiweißbedarf, BMI, Etappen |
 | `training.js` | Trainings-Player mit Zeit, Ansage und GPS |
 | `tagebuch.js` | freiwilliges Essens-Tagebuch mit Suche, eigenen Produkten und Gerichten |
+| `bilder.js` | Fotos zu Produkten und eigenen Gerichten, nur auf dem Gerät (IndexedDB) |
 | `scan.js`, `scan/` | Strichcode-Leser, wird erst beim ersten Scan geladen |
 | `supplemente.js` | freiwillige Seite zu Supplementen |
+| `medis.js` | Medikamente mit Uhrzeit, Erinnerung über den Kalender |
+| `heute.js` | Startseite „Heute“ mit verschiebbaren Bereichen, Wasser und Schritte |
 | `check.js` | Fitness-Check |
 | `fragen.js` | Fragen am Anfang, Profil ändern |
 | `app.js` | Oberfläche, Speicher, Sicherung, Geschenk-Link |
@@ -34,6 +38,10 @@ Die Skripte haben einen gemeinsamen Namensraum und keinen Build-Schritt. Zum Aus
 - Die Seite läuft über GitHub Pages direkt aus dem Zweig `main`. Jeder andere Webspace mit HTTPS geht auch (HTTPS ist nötig für Kamera, GPS und Offline-Betrieb).
 - Nach jeder Änderung `VERSION` in `sw.js` erhöhen, sonst sehen Nutzer die alte Fassung. Neue Dateien dort in die Liste `D` eintragen.
 - Geschenk-Link: `…/#fuer=Name&von=Name`
+
+## Avokis Stimme
+
+Die Ansagen sind Aufnahmen, eine MP3 je Übung, dazu Gruppen für Zeiten, Wiederholungen und Laufteile. Das Handy lädt nur, was die nächsten Trainings brauchen. Die Texte stehen in `stimme.js`, `uebungen.js`, `training.js`, `check.js` und `essen.js`. `stimme/zeiten.js` merkt sich zu jeder Datei eine Prüfsumme der Texte: Ändert sich ein Text, spricht dort die Stimme des Handys, bis die Datei neu aufgenommen ist. Wie das geht, steht oben in `werkzeug/stimme.py`.
 
 ## Fachliche Grundlagen
 
@@ -50,4 +58,5 @@ Quelle: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 
 
 - Schrift Barlow: SIL Open Font License 1.1, siehe `fonts/OFL.txt`
 - `barcode-detector` und `zxing-wasm`: siehe `scan/LICENSES.txt`
+- Avokis Stimme ist künstlich erzeugt, mit [Supertonic 3](https://github.com/supertone-inc/supertonic) (Programm: MIT, Modell: OpenRAIL-M). Das Modell selbst ist nicht enthalten
 - Markenprodukte kommen beim Suchen und Scannen live von [Open Food Facts](https://world.openfoodfacts.org) (Open Database License)

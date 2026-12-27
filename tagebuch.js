@@ -16,7 +16,7 @@ const blatt=(st,f)=>{const g=()=>f(st);g.st=st;return g},auf=(st,f)=>sheet(blatt
 const fak=(u,x)=>x[0]*x[2]/(u==='p'?1:100),wert=e=>e.v.map(q=>q==null?null:q*fak(e.u,e.x));
 const summe=L=>L.reduce((s,e)=>{wert(e).forEach((q,i)=>s[i]+=q||0);return s},[0,0,0,0,0,0,0,0]);
 const eint=d=>S.tb[d]?.e||[],tagS=d=>S.tb[d]?.s||(eint(d).length?summe(eint(d)):null);
-const sport=d=>S.log.filter(l=>l.d===d).reduce((a,l)=>a+PLAN.burn(l,S.p.kg),0),zT=d=>d>=today()||!S.tb[d]?.z?ziel().kcal:S.tb[d].z;
+const sport=d=>S.log.filter(l=>l.d===d).reduce((a,l)=>a+PLAN.burn(l,S.p.kg),HEUTE.kcal(d)),zT=d=>d>=today()||!S.tb[d]?.z?ziel().kcal:S.tb[d].z;
 const gerV=g=>summe(g.z).map((q,i)=>i>5&&g.z.some(z=>z.v[i]==null)?null:r1(q/(g.p||1),i>6?2:1));
 const prod=p=>p.pt?p:{...p,pt:[...(p.po?[['Portion',p.po]]:[]),...(p.pk?[['Packung',p.pk]]:[])]};
 // Große Liste mit fast allen Lebensmitteln (naehrwerte.js): wird erst geladen, wenn jemand sucht
@@ -30,7 +30,7 @@ function nahr(id){if(!id)return null;const p=S.prod[id]||TMP[id],k=id.slice(2);i
  return null}
 const einh=f=>[...f.pt,...(f.u==='p'?(f.pt.length?[]:[['Portion',1]]):f.u==='ml'?[['ml',1],['Liter',1000]]:[['g',1]])];
 const PL={Scheibe:'Scheiben',Portion:'Portionen',Glas:'Gläser',Packung:'Packungen',Dose:'Dosen',Flasche:'Flaschen',Schale:'Schalen',Kugel:'Kugeln',Schüssel:'Schüsseln',Filet:'Filets',Zehe:'Zehen',Stange:'Stangen',Rippe:'Rippen',Tafel:'Tafeln',Tasse:'Tassen',Spalte:'Spalten'};
-const mg=(u,x)=>{const[n,l,g]=x,z=num(n,2);if(l==='g'||l==='ml')return num(n)+' '+l;if(l==='Liter')return z+' l';const a=/^\d|^fürs/.test(l)?(n===1?l:z+' × '+l):z+' '+(n>1&&PL[l]||l);return u==='p'?a:a+', '+num(n*g,n*g<10?1:0)+' '+u};
+const mg=(u,x)=>{const[n,l,g]=x,z=num(n,2);if(l==='g'||l==='ml')return num(n)+'\u00a0'+l;if(l==='Liter')return z+'\u00a0l';const a=/^\d|^fürs/.test(l)?(n===1?l:z+' × '+l):z+' '+(n>1&&PL[l]||l);return u==='p'?a:a+', '+num(n*g,n*g<10?1:0)+'\u00a0'+u};
 // Zuletzt gegessen, neueste zuerst
 const letzt=()=>{if(LC)return LC;LC=new Map();for(const d of Object.keys(S.tb).filter(d=>S.tb[d].e).sort().reverse().slice(0,60))for(const e of[...S.tb[d].e].reverse())if(e.q&&!LC.has(e.q)&&nahr(e.q))LC.set(e.q,e);return LC};
 const vor=f=>{const e=letzt().get(f.id);if(e&&e.u===f.u)return[...e.x];const p=f.pt[0];
@@ -49,6 +49,7 @@ function schlank(g=14){const a=addD(today(),-g),tb={},q=new Set(Object.keys(S.fa
 
 // ---------- Bausteine
 const plus=(a,v,l)=>`<button class="plus" data-a="${a}" data-v="${v}" aria-label="${l}">${ic('plus')}</button>`;
+const kz=k=>`<span class="kz">${num(k,0)} <small>kcal</small></span>`;
 const favK=id=>id[0]==='r'?id.slice(2):id;
 const herz=id=>{const k=favK(id);return`<button class="ib herz" data-a="fav" data-v="${esc(k)}" aria-pressed="${!!S.fav[k]}" aria-label="${S.fav[k]?'Aus Favoriten entfernen':'Als Favorit speichern'}">${ic('herz')}</button>`};
 const kreis=(p,w,r,b,u)=>`<path d="${b}" fill="none" stroke="${u?'var(--fig-on2)':'var(--hellg2)'}" stroke-width="${w}" stroke-linecap="round"/>${p>.004?`<path d="${b}" fill="none" stroke="${u?'var(--bahn)':'var(--gras)'}" stroke-width="${w}" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.min(100,p*100)} 200"/>`:''}`;
@@ -62,26 +63,26 @@ function karte(d=today()){
  <button class="rm" data-a="tbauf" aria-label="${r>=0?`${num(r,0)} Kilokalorien übrig`:`${num(-r,0)} Kilokalorien über dem Ziel`}. Tagebuch öffnen"><svg viewBox="0 0 200 176" aria-hidden="true">${kreis(p,16,80,B,r<-z*.1)}</svg><span><b>${num(Math.abs(r),0)}</b><small>${r>=0?'kcal übrig':'kcal darüber'}</small></span></button>
  <div><b>${num(sp,0)}</b><small>verbrannt</small><b>${num(z,0)}</b><small>Ziel</small></div></div>
  ${makros(s,F)}<div class="row" style="margin-top:16px"><button class="btn gr" data-a="add" data-v="${jetztM()}|${d}">Essen eintragen</button><button class="btn zwei fix scb" data-a="scan" aria-label="Strichcode scannen">${ic('scan')}</button></div></section>`}
-const streifen=D=>{const m=PLAN.monday(new Date(D+'T12:00')),t=today();return`<div class="wstr">${TG.map((n,i)=>{const d=addD(m,i),s=tagS(d),p=s?s[0]/(zT(d)+sport(d)):0,x=diff(d,t)>6;return`<button data-a="td" data-v="${d}" class="${d===t?'jetzt':''}" ${d===D?'aria-current="date"':''} ${x?'disabled':''} aria-label="${TAG[i]}, ${dat(d,{day:'numeric',month:'long'})}${s?`, ${num(s[0],0)} Kilokalorien`:''}"><small>${n}</small><span><svg viewBox="0 0 40 40" aria-hidden="true">${kreis(p,3.4,18,'M20 2A18 18 0 1 1 19.99 2',0)}</svg><b>${+d.slice(8)}</b></span></button>`}).join('')}</div>`};
-const zeile=(e,d)=>`<button class="ez" data-a="ez" data-v="${d}|${e.i}"><span><b>${esc(e.n)}</b><small>${mz()||!e.t?'':e.t+' Uhr, '}${e.b?esc(e.b)+', ':''}${mg(e.u,e.x)}</small></span><span class="kz">${num(wert(e)[0],0)}</span></button>`;
+const streifen=D=>{const m=PLAN.monday(new Date(D+'T12:00')),t=today();return`<div class="wstr">${TG.map((n,i)=>{const d=addD(m,i),s=tagS(d),p=s?s[0]/(zT(d)+sport(d)):0,x=diff(d,t)>6;return`<button data-a="td" data-v="${d}" class="${d===t?'jetzt':''}" ${d===D?'aria-current="date"':''} ${x?'disabled':''} aria-label="${TAG[i]}, ${dat(d,{day:'numeric',month:'long'})}${s?`, ${num(s[0],0)} Kilokalorien`:''}"><small>${n}</small><span><svg viewBox="0 0 40 40" aria-hidden="true">${kreis(p,3,18.5,'M20 1.5A18.5 18.5 0 1 1 19.99 1.5',0)}</svg><b>${+d.slice(8)}</b></span></button>`}).join('')}</div>`};
+const zeile=(e,d,B)=>`<button class="ez${B?' mb':''}" data-a="ez" data-v="${d}|${e.i}">${B?BILD.mini(e.q,e.n):''}<span><b>${esc(e.n)}</b><small>${mz()||!e.t?'':e.t+' Uhr, '}${e.b?esc(e.b)+', ':''}${mg(e.u,e.x)}</small></span>${kz(wert(e)[0])}${ic('vor')}</button>`;
 
 // ---------- Reiter Essen
 function vEssen(){
  const T=an()?[['tag','Tagebuch'],['wo','Woche'],['rez','Rezepte']]:[['tag','Ideen'],['rez','Rezepte']];if(!T.some(t=>t[0]===tabE))tabE='tag';
  return head('Essen')+`<div class="w"><div class="seg" style="grid-template-columns:repeat(${T.length},1fr)" role="group" aria-label="Ansicht">${T.map(x=>`<button data-a="esst" data-v="${x[0]}" aria-pressed="${tabE===x[0]}">${x[1]}</button>`).join('')}</div>${tabE==='rez'?vRezepte():tabE==='wo'?vWoche():an()?vTagebuch():vIdeen()}</div>`}
-const tagnav=(D,min)=>{const n=diff(D,today());return`<div class="tagw"><button class="ib" data-a="td" data-v="${addD(D,-1)}" ${n>min?'':'disabled'} aria-label="Tag zurück">${ic('zur')}</button><h3>${tn(D)}</h3><button class="ib" data-a="td" data-v="${addD(D,1)}" ${n<6?'':'disabled'} aria-label="Tag vor">${ic('vor')}</button></div>`};
-const idee=(s,D,m)=>m?`<button class="idee" data-a="rez" data-v="${s}|${D}"><small>Idee: ${m.r.n}, ${m.v.k} kcal</small>${ic('vor')}</button>`:'';
+const tagnav=(D,min)=>{const n=diff(D,today());return`<div class="tagw"><button class="ib" data-a="td" data-v="${addD(D,-1)}" ${n>min?'':'disabled'} aria-label="Tag zurück">${ic('zur')}</button>${n?`<button class="tagm" data-a="td" data-v="${today()}"><h3>${tn(D)}</h3><small>Zurück zu heute</small></button>`:`<h3>${tn(D)}</h3>`}<button class="ib" data-a="td" data-v="${addD(D,1)}" ${n<6?'':'disabled'} aria-label="Tag vor">${ic('vor')}</button></div>`};
+const idee=(s,D,m)=>m?`<button class="idee" data-a="rez" data-v="${s}|${D}"><small><i>Idee: ${m.r.n}</i><span>, ${m.v.k} kcal</span></small>${ic('vor')}</button>`:'';
 function vTagebuch(){
- const D=tag||today(),n=diff(D,today()),E=eint(D),F=ziel(),s=tagS(D)||leerS,sp=sport(D),z=zT(D),r=z+sp-Math.round(s[0]),M=n>=0?PLAN.meals(S.p,D,S.eat[D]?.sw,1):{},L=S.log.filter(l=>l.d===D),alt=S.tb[D]?.s;
- const rech=`<div class="rech" role="group" aria-label="Rechnung des Tages"><div><b>${num(z,0)}</b><small>Ziel</small></div><i>−</i><div><b>${num(s[0],0)}</b><small>gegessen</small></div><i>+</i><div><b>${num(sp,0)}</b><small>Sport</small></div><i>=</i><div class="erg"><b>${num(Math.abs(r),0)}</b><small>${r>=0?'übrig':'darüber'}</small></div></div>`;
- const block=(t,l,v,x,k)=>`<section class="mz"><div class="mzk"><h3>${t}</h3><span>${l.length?num(summe(l)[0],0)+' kcal':''}</span>${plus('add',v,`${t}: Essen eintragen`)}</div>${l.map(e=>zeile(e,D)).join('')}${l.length?'':k||''}</section>`;
- const liste=alt?'<p class="dim">Für diesen Tag ist nur noch die Summe gespeichert.</p>':mz()?Object.keys(SN).map(k=>block(SN[k],E.filter(e=>e.m===k),k+'|'+D,0,idee(k,D,M[k]))).join(''):block(n===0?'Heute gegessen':'Gegessen',E,jetztM()+'|'+D,0,'<p class="dim" style="margin:4px 0 12px">Noch nichts eingetragen.</p>');
- return`${tagnav(D,-400)}${streifen(D)}${n?`<p style="text-align:center;margin:0"><button class="lk" data-a="td" data-v="${today()}">Zurück zu heute</button></p>`:''}
+ const D=tag||today(),n=diff(D,today()),E=eint(D),F=ziel(),s=tagS(D)||leerS,sp=sport(D),z=zT(D),r=z+sp-Math.round(s[0]),M=n>=0?PLAN.meals(S.p,D,S.eat[D]?.sw,1):{},L=S.log.filter(l=>l.d===D),alt=S.tb[D]?.s,B=E.some(e=>BILD.da(e.q));
+ const rech=`<div class="rech" role="group" aria-label="Kalorien an diesem Tag"><div><b>${num(s[0],0)}</b><small>gegessen</small></div><div><b>${num(sp,0)}</b><small>verbrannt</small></div><div class="erg${r<-z*.1?' zuv':''}"><b>${num(Math.abs(r),0)}</b><small>${r>=0?'übrig von':'über'} ${num(z,0)}</small></div></div>`;
+ const block=(t,l,v,x,k)=>`<section class="mz"><div class="mzk"><h3>${t}</h3>${l.length?kz(summe(l)[0]):'<span></span>'}${plus('add',v,`${t}: Essen eintragen`)}</div>${l.map(e=>zeile(e,D,B)).join('')}${l.length?'':k||''}</section>`;
+ const liste=alt?'<p class="dim">Für diesen Tag ist nur noch die Summe gespeichert.</p>':mz()?Object.keys(SN).map(k=>block(SN[k],E.filter(e=>e.m===k),k+'|'+D,0,idee(k,D,M[k]))).join(''):block(n===0?'Heute gegessen':'Gegessen',E,jetztM()+'|'+D,0,'<p class="dim nach">Noch nichts eingetragen.</p>');
+ return`${tagnav(D,-400)}${streifen(D)}
  ${rech}${makros(s,F)}
- <div class="row" style="margin:18px 0 6px"><button class="btn gr" data-a="scan">${ic('scan')}Scannen</button><button class="btn zwei" data-a="add" data-v="${jetztM()}|${D}">${ic('lupe')}Suchen</button></div>
- ${n<0&&!E.length&&!alt?'<p class="dim" style="margin:16px 0 0">Vergessen? Du kannst jederzeit nachtragen.</p>':''}
+ <div class="row tasten"><button class="btn gr" data-a="scan">${ic('scan')}Scannen</button><button class="btn zwei" data-a="add" data-v="${jetztM()}|${D}">${ic('lupe')}Suchen</button></div>
+ ${n<0&&!E.length&&!alt?'<p class="dim nach">Vergessen? Du kannst jederzeit nachtragen.</p>':''}
  ${liste}
- <section class="mz"><div class="mzk"><h3>Bewegung</h3><span>${sp?num(sp,0)+' kcal':''}</span>${n>0?'':plus('bew',D,'Bewegung eintragen')}</div>${L.map(l=>`<button class="ez" data-a="logd" data-v="${l.t}"><span><b>${esc(l.title)}</b><small>${l.min} Min.${l.km?', '+num(l.km,2)+' km':''}</small></span><span class="kz">${num(PLAN.burn(l,S.p.kg),0)}</span></button>`).join('')}</section>
+ <section class="mz"><div class="mzk"><h3>Bewegung</h3>${sp?kz(sp):'<span></span>'}${n>0?'<span></span>':plus('bew',D,'Bewegung eintragen')}</div>${L.map(l=>`<button class="ez" data-a="logd" data-v="${l.t}"><span><b>${esc(l.title)}</b><small>${l.min} Min.${l.km?', '+num(l.km,2)+' km':''}</small></span>${kz(PLAN.burn(l,S.p.kg))}${ic('vor')}</button>`).join('')}${n>0?'':S.schritt[D]?`<button class="ez" data-a="schr" data-v="${D}"><span><b>Schritte</b><small>${num(S.schritt[D],0)}</small></span>${kz(HEUTE.kcal(D))}${ic('vor')}</button>`:`<button class="idee" data-a="schr" data-v="${D}"><small><i>Schritte von deiner Uhr eintragen</i></small>${ic('vor')}</button>`}</section>
  <div class="mehr">${mz()||n<0?'':`<details><summary><b>Ideen für ${n?'diesen Tag':'heute'}</b>${ic('vor')}</summary>${Object.keys(SN).map(k=>idee(k,D,M[k])).join('')}</details>`}<button data-a="ziel"><b>Tagesziel und Makros</b>${ic('vor')}</button><button data-a="eink"><b>Einkaufsliste</b>${ic('vor')}</button><button data-a="sup"><b>Supplemente: Was bringt etwas?</b>${ic('vor')}</button></div>
  <p class="dim" style="margin:22px 0 8px">Ansicht</p><div class="chips">${[['mz','Nach Mahlzeiten'],['liste','Einfach als Liste']].map(q=>`<button class="chip" data-a="tbart" data-v="${q[0]}" aria-pressed="${S.p.tb===q[0]}">${q[1]}</button>`).join('')}</div>`}
 function vIdeen(){
@@ -121,7 +122,7 @@ function finde(q){
  const go=(un,teil)=>A0.map(([id,n,s,o])=>{const w=n.split(/[\s,()-]+/),v=s.split(/[\s,()-]+/),kl=/\(([^\s,)]+)/.exec(n)?.[1];let p=0,z=0;for(const t of T){const g=Math.max(erst(w[0],t),erst(kl,t)-.3,v.includes(t)?7.2:0)||(w.includes(t)?6:w.some(x=>x.startsWith(t))?5:v.some(x=>x.startsWith(t))?3.5:t.length>2&&n.includes(t)?2:t.length>3&&s.includes(t)?1:un&&t.length>3&&[...w,...v].some(x=>x.length>3&&dist(t,x.slice(0,t.length+(x.length===t.length+1?1:0)))<=(t.length>6?2:1))?1:0);if(!g){if(teil)continue;return null}if(teil&&g<5)continue;p+=g;z++}
   return z?[id,p-n.split(' (')[0].length*.001-(o||0)+(l.has(id)?4:0)+(S.fav[favK(id)]?3:0)+(id[0]==='p'||id[0]==='g'?1.5:0)-(id[0]==='r'?1.5:0)]:null}).filter(Boolean).sort((a,b)=>b[1]-a[1]).slice(0,30).map(x=>nahr(x[0])).filter(Boolean);
  let L=go(0);if(!L.length)L=go(1);return L.length||T.length<2?L:go(0,1)}
-const lz=f=>{const x=vorQ(f),w=wert({v:f.v,u:f.u,x});return`<div class="essz lz"><button data-a="prod" data-v="${esc(f.id)}"><b>${esc(f.n)}</b><small>${f.b?esc(f.b)+', ':f.ger?'Dein Gericht, ':f.rez?'Rezept, ':''}${mg(f.u,x)}</small></button><span class="kz">${num(w[0],0)}<small>kcal</small></span>${plus('schnell',esc(f.id),esc(f.n)+' gleich eintragen')}</div>`};
+const lz=(f,_,L)=>{const x=vorQ(f),w=wert({v:f.v,u:f.u,x}),B=L?.some(y=>BILD.da(y.id));return`<div class="essz lz${B?' mb':''}"><button data-a="prod" data-v="${esc(f.id)}">${B?BILD.mini(f.id,f.n):''}<b>${esc(f.n)}</b><small>${f.b?esc(f.b)+', ':f.ger?'Dein Gericht, ':f.rez?'Rezept, ':''}${mg(f.u,x)}</small></button>${kz(w[0])}${plus('schnell',esc(f.id),esc(f.n)+' gleich eintragen')}</div>`};
 const titel=st=>st.typ==='ger'?'Zutat hinzufügen':(mz()?SN[st.m]:'Essen eintragen')+(st.d===today()?'':', '+tn(st.d));
 function vAdd(st){return[titel(st),`<div class="suchz"><input class="in" type="search" id="lsuch" enterkeyhint="search" autocomplete="off" autocapitalize="off" placeholder="Apfel, Brot, Joghurt …" aria-label="Lebensmittel suchen" value="${esc(st.q||'')}"><button class="scb" data-a="scan" aria-label="Strichcode scannen">${ic('scan')}</button></div><div id="lerg">${erg(st)}</div><div class="fuss"><button class="btn zwei" data-a="zu">Fertig</button></div>`]}
 function erg(st){
@@ -140,19 +141,20 @@ function erg(st){
  <div class="mehr"><button data-a="pneu"><b>Eigenes Produkt anlegen</b>${ic('vor')}</button>${st.typ==='tag'?`<button data-a="gerneu"><b>Eigenes Gericht aus Zutaten</b>${ic('vor')}</button><button data-a="kcal"><b>Nur Kalorien eintragen</b>${ic('vor')}</button>`:''}</div>`}
 
 // ---------- Produktseite
-const gk=x=>x==null?'–':num(x)+' g',kach4=w=>`<div><b>${num(w[0],0)}</b>kcal</div><div><b>${gk(w[3])}</b>Fett</div><div><b>${gk(w[2])}</b>Kohlenh.</div><div><b>${gk(w[1])}</b>Eiweiß</div>`;
+const gk=x=>x==null?'–':num(x)+'\u00a0g',kach4=w=>`<div><b>${num(w[0],0)}</b>kcal</div><div><b>${gk(w[3])}</b>Fett</div><div><b>${gk(w[2])}</b>Kohlenh.</div><div><b>${gk(w[1])}</b>Eiweiß</div>`;
 function tabelle(f,x){const w=wert({v:f.v,u:f.u,x}),F=ziel(),Z=[F.kcal,F.e,F.c,F.f,F.zu,F.ba,F.gs,F.sa],g=(q,i)=>q==null?'<span class="dim">k. A.</span>':i?num(q,i===7?2:1)+' g':num(q,0)+' kcal';
  return`<table class="nwt"><tr><th></th>${f.u==='p'?'':`<th>pro 100 ${f.u}</th>`}<th>${f.u==='p'?mg('p',x):'deine Menge'}</th><th>vom Ziel</th></tr>${[[0,'Energie'],[3,'Fett'],[6,'davon gesättigt',1],[2,'Kohlenhydrate'],[4,'davon Zucker',1],[5,'Ballaststoffe'],[1,'Eiweiß'],[7,'Salz']].map(([i,n,k])=>`<tr><td${k?' class="ein"':''}>${n}</td>${f.u==='p'?'':`<td>${g(f.v[i],i)}${i?'':`<br><small>${num(f.v[0]*4.184,0)} kJ</small>`}</td>`}<td>${g(w[i],i)}</td><td>${w[i]==null?'':Math.round(w[i]/Z[i]*100)+' %'}</td></tr>`).join('')}</table>`}
-const komisch=f=>{const[k,e,c,t,,b]=f.v;if(f.u==='p'||/^[lb]:/.test(f.id||'')&&f.q!=='eig')return false;const m=e*4+c*4+t*9+(b||0)*2;return k>925||e+c+t>104||(k>25&&(m<k*.62&&f.u!=='ml'||m>k*1.4))};
+const komisch=f=>{const[k,e,c,t,,b]=f.v;if(f.u==='p'||/^[lb]:/.test(f.id||'')&&f.q!=='eig')return false;if(f.q==='eig'&&!e&&!c&&!t)return false;const m=e*4+c*4+t*9+(b||0)*2;return k>925||e+c+t>104||(k>25&&(m<k*.62&&f.u!=='ml'||m>k*1.4))};
 function vProd(st){
  const f=st.f,x=st.x,U=einh(f),n=x[1];if(!U.some(q=>q[0]===n))U.unshift([n,x[2]]);const inG=st.typ==='ger',w=wert({v:f.v,u:f.u,x}),pk=f.id?.[0]==='p'?f.pt:[];
- return[esc(f.n),`<div class="pkopf"><p class="dim">${esc(f.b||'')||(f.ger?'Dein Gericht':f.rez?'Rezept aus Avoki':/^[lb]:/.test(f.id||'')&&f.q!=='eig'?'Durchschnittswerte':'')}</p>${f.id?herz(f.id):''}</div>
+ const foto=f.id&&(f.id[0]==='p'||S.prod[f.id]?.q==='eig');
+ return[esc(f.n),`<div class="pkopf${foto?' mf':''}">${foto?BILD.kachel(f.id):''}<p class="dim">${esc(f.b||'')||(f.ger?'Dein Gericht':f.rez?'Rezept aus Avoki':/^[lb]:/.test(f.id||'')&&f.q!=='eig'?'Durchschnittswerte':'')}</p>${f.id?herz(f.id):''}</div>
  ${komisch(f)?'<div class="info"><p>Diese Werte passen nicht gut zusammen. Vergleiche sie bitte mit der Packung und korrigiere sie unten.</p></div>':''}
  <div class="werte" id="pw">${kach4(w)}</div>
  <p style="font-weight:600;margin:22px 0 8px">Wie viel?</p><div class="menge"><button class="rund2" data-a="mw" data-v="-1" aria-label="Weniger">−</button><input class="in" id="menge" inputmode="decimal" maxlength="6" autocomplete="off" aria-label="Menge" value="${String(r1(x[0],2)).replace('.',',')}"><button class="rund2" data-a="mw" data-v="1" aria-label="Mehr">+</button></div>
  <div class="chips" style="margin-top:12px" role="group" aria-label="Einheit">${U.map((q,i)=>`<button class="chip" data-a="me" data-v="${i}" aria-pressed="${q[0]===n}">${esc(q[0])}${f.u==='p'||['g','ml','Liter'].includes(q[0])?'':` <small>&nbsp;${num(q[1],1)} ${f.u}</small>`}</button>`).join('')}</div>
  ${!inG&&mz()?`<p style="font-weight:600;margin:22px 0 8px">Wofür?${st.d===today()?'':` <span class="dim" style="font-weight:400">(${tn(st.d)})</span>`}</p><div class="chips">${Object.entries(SN).map(([k,t])=>`<button class="chip" data-a="mm" data-v="${k}" aria-pressed="${st.m===k}">${t}</button>`).join('')}</div>`:''}
- ${!st.ed&&!inG&&pk.length?`<h2>Schneller Eintrag</h2>${pk.map((q,i)=>{const y=wert({v:f.v,u:f.u,x:[1,q[0],q[1]]});return`<div class="essz lz"><div><b style="font-weight:600">${q[0]==='Packung'?'Ganze Packung':q[0]} (${num(q[1],1)} ${f.u})</b><small>${y[1]==null&&y[2]==null?'':`${gk(y[3])} Fett, ${gk(y[2])} KH, ${gk(y[1])} Eiweiß`}</small></div><span class="kz">${num(y[0],0)}<small>kcal</small></span>${plus('pq',i,q[0]+' eintragen')}</div>`}).join('')}`:''}
+ ${!st.ed&&!inG&&pk.length?`<h2>Schneller Eintrag</h2>${pk.map((q,i)=>{const y=wert({v:f.v,u:f.u,x:[1,q[0],q[1]]});return`<div class="essz lz"><div><b style="font-weight:600">${q[0]==='Packung'?'Ganze Packung':q[0]} (${num(q[1],1)} ${f.u})</b><small>${y[1]==null&&y[2]==null?'':`${gk(y[3])} Fett, ${gk(y[2])} KH, ${gk(y[1])} Eiweiß`}</small></div>${kz(y[0])}${plus('pq',i,q[0]+' eintragen')}</div>`}).join('')}`:''}
  <h2>Nährwerte</h2><div id="pt">${tabelle(f,x)}</div>
  ${f.q==='off'?'<p class="dim" style="margin-top:12px">Daten: <a href="https://at.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>. Dort tragen Freiwillige die Werte ein.</p>':/^[lb]:/.test(f.id||'')&&f.q!=='eig'?`<p class="dim" style="margin-top:12px">${f.bl||f.id[0]==='b'?'Durchschnittswerte aus dem Bundeslebensmittelschlüssel (Max Rubner-Institut), gerundet.':'Übliche Richtwerte.'} Beim Kochen und je nach Marke weichen sie etwas ab.</p>`:''}
  <div class="mehr">${f.rez?`<button data-a="rez" data-v="x|${f.rez}"><b>Rezept ansehen</b>${ic('vor')}</button>`:f.ger?`<button data-a="ger" data-v="${f.ger}"><b>Gericht bearbeiten</b>${ic('vor')}</button>`:`<button data-a="pkorr"><b>Werte korrigieren</b>${ic('vor')}</button>`}${inG||f.ger?'':`<button data-a="pger"><b>Zu einem Gericht hinzufügen</b>${ic('vor')}</button>`}${f.id?.[0]==='p'&&S.prod[f.id]?.q==='eig'&&!st.ed?`<button data-a="pweg"><b>Eigenes Produkt löschen</b>${ic('vor')}</button>`:''}</div>
@@ -166,6 +168,7 @@ const ctx=()=>{for(let i=ovs.length-1;i>=0;i--){const s=ovs[i].st;if(s?.typ)retu
 const FE=[[0,'kcal','Energie in kcal','Pflicht'],[3,'fett','Fett in g'],[6,'ges','davon gesättigte Fettsäuren'],[2,'kh','Kohlenhydrate in g'],[4,'zuck','davon Zucker'],[5,'bal','Ballaststoffe'],[1,'eiw','Eiweiß in g'],[7,'salz','Salz in g']];
 function vNeu(st){const p=st.p,z=v=>v==null?'':String(v).replace('.',',');
  return[st.alt?'Werte korrigieren':'Eigenes Produkt',`${st.hin?`<div class="info g"><p>${st.hin}</p></div>`:''}${p.c?`<p class="dim">Strichcode ${esc(p.c)}. Beim nächsten Scan wird das Produkt gleich gefunden.</p>`:''}
+ ${st.alt?'':`<div class="pkopf" style="margin-bottom:14px">${BILD.kachel(0,st.bild)}<p class="dim">Mach ein Foto, wenn du magst. Es bleibt bei diesem Produkt gespeichert.</p></div>`}
  <label class="fe"><span>Name</span><input class="in" id="n-n" maxlength="60" autocomplete="off" value="${esc(p.n||'')}"></label><label class="fe"><span>Marke (wenn du magst)</span><input class="in" id="n-b" maxlength="40" autocomplete="off" value="${esc(p.b||'')}"></label>
  <p style="font-weight:600;margin:20px 0 8px">Die Werte gelten pro</p><div class="chips">${[['g','100 g'],['ml','100 ml (Getränke)']].map(q=>`<button class="chip" data-a="nu" data-v="${q[0]}" aria-pressed="${p.u===q[0]}">${q[1]}</button>`).join('')}</div>
  <p class="dim" style="margin:14px 0 12px">Schreib die Zahlen einfach vom Etikett ab. Pflicht ist nur die Energie. Was du nicht weißt, bleibt leer.</p>
@@ -205,9 +208,9 @@ async function online(st){
 
 // ---------- Eigene Gerichte
 function vGer(st){const g=S.ger[st.gid];if(!g)return['Gericht','<p>Dieses Gericht gibt es nicht mehr.</p>'];const w=gerV(g);
- return[g.n?esc(g.n):'Neues Gericht',`<label class="fe"><span>Name</span><input class="in" id="g-n" maxlength="50" autocomplete="off" value="${esc(g.n)}" placeholder="Zum Beispiel Omas Gulasch"></label>
+ return[g.n?esc(g.n):'Neues Gericht',`<div class="pkopf unten">${BILD.kachel('g:'+st.gid)}<label class="fe"><span>Name</span><input class="in" id="g-n" maxlength="50" autocomplete="off" value="${esc(g.n)}" placeholder="Zum Beispiel Omas Gulasch"></label></div>
  <p style="font-weight:600;margin:18px 0 8px">Reicht für</p><div class="menge"><button class="rund2" data-a="gp" data-v="-1" aria-label="Weniger Portionen">−</button><b>${g.p} ${g.p===1?'Portion':'Portionen'}</b><button class="rund2" data-a="gp" data-v="1" aria-label="Mehr Portionen">+</button></div>
- <h2>Zutaten</h2>${g.z.map((z,i)=>`<div class="essz lz"><button data-a="gz" data-v="${i}"><b>${esc(z.n)}</b><small>${mg(z.u,z.x)}</small></button><span class="kz">${num(wert(z)[0],0)}<small>kcal</small></span><button class="ib" data-a="gzweg" data-v="${i}" aria-label="${esc(z.n)} entfernen">${ic('zu')}</button></div>`).join('')||'<p class="dim">Noch keine Zutaten.</p>'}<button class="btn zwei" style="margin-top:14px" data-a="gadd">Zutat hinzufügen</button>
+ <h2>Zutaten</h2>${g.z.map((z,i)=>`<div class="essz lz"><button data-a="gz" data-v="${i}"><b>${esc(z.n)}</b><small>${mg(z.u,z.x)}</small></button>${kz(wert(z)[0])}<button class="ib" data-a="gzweg" data-v="${i}" aria-label="${esc(z.n)} entfernen">${ic('zu')}</button></div>`).join('')||'<p class="dim">Noch keine Zutaten.</p>'}<button class="btn zwei" style="margin-top:14px" data-a="gadd">Zutat hinzufügen</button>
  ${g.z.length?`<h2>Pro Portion</h2><div class="werte">${kach4(w)}</div><div style="margin-top:14px">${tabelle({v:w,u:'p'},[1,'Portion',1])}</div>`:''}
  <h2>Zubereitung</h2><textarea class="in" id="g-s" rows="5" maxlength="3000" placeholder="Wenn du magst: Schritt für Schritt, eine Zeile pro Schritt">${esc(g.s||'')}</textarea>
  <p style="margin:16px 0 0"><button class="lk" data-a="gweg">Gericht löschen</button></p>
@@ -239,7 +242,7 @@ const vRez=(slot,x)=>()=>{let r,f=1;const frei=slot==='x';if(frei)r=RZ[x];else{c
  return[r.n,`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><p class="dim" style="margin:0">${r.m} Minuten, 1 Portion</p><button class="chip herz" data-a="fav" data-v="${r.id}" aria-pressed="${!!S.fav[r.id]}">${ic('herz')}${S.fav[r.id]?'Gespeichert':'Speichern'}</button></div>
  <h2>Nährwerte</h2><table class="nw">${[kc()&&['Energie',num(v.k)+' kcal'],['Eiweiß',v.e+' g'],['Kohlenhydrate',v.c+' g'],['davon Zucker',v.z+' g',1],['Ballaststoffe',v.b+' g'],['Fett',v.f+' g']].filter(Boolean).map(q=>`<tr><td${q[2]?' style="padding-left:18px"':''}>${q[0]}</td><td><b>${q[1]}</b></td></tr>`).join('')}</table>
  <h2>Zutaten</h2><table>${Object.entries(r.z).map(([z,g])=>`<tr><td>${ZUT[z][0]}</td><td>${meng(z,g*f)}</td></tr>`).join('')}</table>${r.w?`<p class="dim" style="margin-top:10px">Außerdem: ${r.w}</p>`:''}
- <h2>Zubereitung</h2>${AVO.sagt('koch',`<ol class="sch">${r.s.map(s=>`<li><span>${s}</span></li>`).join('')}</ol>${LIES}`,{s:'un',c:'neben'})}
+ <h2>Zubereitung</h2>${AVO.sagt('koch',`<ol class="sch">${r.s.map(s=>`<li><span>${s}</span></li>`).join('')}</ol>${liesB('r_'+r.id)}`,{s:'un',c:'neben'})}
  <p class="dim" style="margin:16px 0 0">${al.length?`Enthält ${al.join(', ')}. `:''}Nährwerte sind geschätzt. Bei Allergien immer die Packung prüfen.</p>${!frei?`<p style="margin:14px 0 0"><button class="lk" data-a="wahl" data-v="${slot}|${x}">Anderes Gericht vorschlagen</button></p>`:''}
  <div class="fuss">${an()?`<button class="btn gr" data-a="rezein" data-v="${r.id}|${frei?'':slot}|${frei?'':x}|${f}">Eintragen</button>${frei?`<p style="text-align:center;margin:4px 0 0"><button class="lk" data-a="planen" data-v="${r.id}">Für heute einplanen</button></p>`:''}`:frei?plan:`<button class="btn zwei" data-a="zu">Fertig</button>`}</div>`]};
 const vPlanen=id=>()=>{const r=RZ[id];return['Heute einplanen',`<p>${r.n} steht dann als Idee bei der Mahlzeit und kommt auf die Einkaufsliste.</p>${Object.entries(SE).filter(([k])=>r.t==='h'?'ma'.includes(k):k===r.t).map(([k,t])=>`<button class="btn zwei" style="margin-top:10px" data-a="einplan" data-v="${k}|${id}">${t}</button>`).join('')}`]};
@@ -283,9 +286,9 @@ const A={
  nu(v){const st=hier();lies(st);st.p.u=v;paint()},
  pkorr(){const st=hier(),f=st.f;auf({typ:st.typ,d:st.d,m:st.m,id:st.id,alt:st,p:{...f,v:[...f.v],pt:undefined}},vNeu)},
  nok(){const st=hier();lies(st);const p=st.p,f=pruef(p);if(f){$('#n-f').textContent=f;return}
-  p.v=p.v.map((x,i)=>i>0&&i<4?x??0:x);const id=st.alt?.f.id||(p.c?'p:'+p.c:'p:e'+Date.now().toString(36)),alt=nahr(id);S.prod[id]={id,c:p.c,n:p.n,b:p.b||undefined,u:p.u,v:p.v,pk:p.pk,po:p.po,q:'eig',...(/^[lb]/.test(id)?{pt:p.u===alt?.u?alt.pt:[],s:alt?.s}:{})};delete TMP[id];LC=null;save();
+  p.v=p.v.map((x,i)=>i>0&&i<4?x??0:x);const id=st.alt?.f.id||(p.c?'p:'+p.c:'p:e'+Date.now().toString(36)),alt=nahr(id);S.prod[id]={id,c:p.c,n:p.n,b:p.b||undefined,u:p.u,v:p.v,pk:p.pk,po:p.po,q:'eig',...(/^[lb]/.test(id)?{pt:p.u===alt?.u?alt.pt:[],s:alt?.s}:{})};delete TMP[id];LC=null;save();if(st.bild)BILD.setz(id,st.bild).then(()=>{if(ovs.length)paint()}).catch(()=>toast('Das Foto konnte nicht gespeichert werden'));
   const g=nahr(id);if(st.alt){st.alt.f={...g};if(!einh(g).some(q=>q[0]===st.alt.x[1]&&q[1]===st.alt.x[2]))st.alt.x=vor(g);close();return toast('Danke, gespeichert')}ersetz({typ:st.typ,d:st.d,m:st.m,id:st.id,f:g,x:vor(g)},vProd);toast('Produkt gespeichert')},
- pweg(){const f=hier().f;delete S.prod[f.id];delete S.fav[f.id];LC=null;save();close();toast('Produkt gelöscht')},
+ pweg(){const f=hier().f;BILD.weg(f.id);delete S.prod[f.id];delete S.fav[f.id];LC=null;save();close();toast('Produkt gelöscht')},
  kcal(){const st=hier();auf({typ:'tag',d:st.d,m:st.m},vKcal)},
  kok(){const st=hier(),k=zahl($('#k-k').value);if(!k||k>9000)return $('#k-f').textContent='Wie viele Kalorien ungefähr?';const n=$('#k-n').value.trim()||'Schneller Eintrag',v=[k,zahl($('#k-e').value)||0,zahl($('#k-c').value)||0,zahl($('#k-f').value)||0,null,null,null,null];if(st.ed){const e=eint(st.d).find(e=>e.i===st.ed);Object.assign(e,{n,v,x:[1,'Portion',1],u:'p'});save();close();return toast('Geändert')}const e=dazu({n,u:'p',v},[1,'Portion',1],st.d,st.m);close();gesagt(st.d,e,'Eingetragen')},
  // Gerichte
@@ -293,7 +296,7 @@ const A={
  gp(v){const g=S.ger[hier().gid];g.p=Math.min(20,Math.max(1,g.p+ +v));save();paint()},
  gadd(){auf({typ:'ger',id:hier().gid,q:''},vAdd)},gz(v){const st=hier(),z=S.ger[st.gid].z[v],g=nahr(z.q);auf({typ:'ger',id:st.gid,gi:+v,x:[...z.x],f:{...(g||{}),id:z.q,n:z.n,b:z.b,u:z.u,v:z.v,pt:g?.pt||[]}},vProd)},
  gzweg(v){const g=S.ger[hier().gid],[z]=g.z.splice(v,1);save();paint();toast('Entfernt',()=>{g.z.splice(v,0,z);save();frisch()})},
- gweg(){const id=hier().gid;dlg('Gericht löschen?','<p style="margin:0">Einträge im Tagebuch bleiben erhalten.</p><button class="btn zwei" data-a="dzu">Behalten</button><button class="btn" data-a="gwegja" data-v="'+id+'">Löschen</button>')},gwegja(v){delete S.ger[v];delete S.fav['g:'+v];LC=null;save();undlg();close();toast('Gericht gelöscht')},
+ gweg(){const id=hier().gid;dlg('Gericht löschen?','<p style="margin:0">Einträge im Tagebuch bleiben erhalten.</p><button class="btn zwei" data-a="dzu">Behalten</button><button class="btn" data-a="gwegja" data-v="'+id+'">Löschen</button>')},gwegja(v){BILD.weg('g:'+v);delete S.ger[v];delete S.fav['g:'+v];LC=null;save();undlg();close();toast('Gericht gelöscht')},
  gein(){const id=hier().gid,g=S.ger[id];if(!g.n)return toast('Gib dem Gericht zuerst einen Namen');oeff(nahr('g:'+id),{typ:'tag',d:tag||today(),m:jetztM()},[1,'Portion',1])},
  pger(){const st=hier(),n=zahl($('#menge').value);if(n)st.x[0]=n;auf({f:st.f,x:[...st.x]},vGw)},
  gwahl(v){const st=hier(),id=v==='neu'?gNeu():v;merk(st.f);S.ger[id].z.push({q:st.f.id,n:st.f.n,b:st.f.b,u:st.f.u,x:st.x,v:[...st.f.v]});save();ersetz({gid:id},vGer);toast(`${st.f.n} ist dabei`)},
@@ -318,4 +321,4 @@ function tippt(e){const i=e.target.id,st=hier(),v=e.target.value;
  if(i==='menge'&&st){const n=zahl(v);if(n!=null){st.x[0]=n;gramm(st,n);neuW(st)}return true}
  if(i==='g-n'||i==='g-s'){const g=S.ger[st?.gid];if(g){g[i==='g-n'?'n':'s']=v;save()}return true}}
 const enter=e=>{const i=e.target.id;if(i==='lsuch'){e.target.blur();online(hier());return true}if(i==='menge'){e.target.blur();return true}};
-return{A,SN,an,mz,kc,ziel,karte,vEssen,tagS,sport,tippt,enter,sparen,schlank,leeren,nahr,codeDa,vonOff,finde,norm,wert,mg,komisch,pruef,sieh(v){tag=v},get tag(){return tag},reset(){LC=null;tag=null}}})();
+return{A,merk,lies,SN,an,mz,kc,ziel,karte,vEssen,tagS,sport,tippt,enter,sparen,schlank,leeren,nahr,codeDa,vonOff,finde,norm,wert,mg,komisch,pruef,sieh(v){tag=v},get tag(){return tag},reset(){LC=null;tag=null}}})();

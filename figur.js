@@ -23,7 +23,10 @@ const bis=(L,u)=>{const o=[];for(let i=0;i<L.length;i++){if(L[i][0]<=u)o.push(L[
 const MU={quad:/^beine|, beine|und beine|vorderer oberschenkel|^oberschenkel|ganzer kö|^kreislauf$|kreislauf und hüfte|balance/,hams:/hintere beine|hinterer oberschenkel|ganzer kö/,po:/\bpo\b|^hüfte$|hüfte und sprung|ganzer kö/,huef:/vordere hüfte|^hüfte|(bauch|kreislauf|beine|rücken) und hüfte/,auss:/(äußere|seitliche) hüfte|gleichgewicht, hüfte/,inn:/innenseite/,wade:/waden|füße|sprunggelenk|sprungkraft|gleichgewicht/,schien:/schienbein/,bauch:/bauch|rumpf/,seit:/seitlicher/,brust:/brust/,lat:/breiter rücken|(schulter|rumpf|hüfte, brust) und rücken|^rücken|ganzer kö/,ruo:/oberer rücken/,ruu:/unterer rücken|(po|beine) und rücken/,wirb:/wirbel/,nack:/nacken/,schu:/schulter|ganzer kö/,triz:/trizeps|und arme/,biz:/bizeps/,griff:/griff/,herz:/kreislauf/};
 const muskeln=t=>{t=t.toLowerCase();const s=new Set(Object.keys(MU).filter(k=>MU[k].test(t)));if(s.has('seit'))s.delete('bauch');if(/hintere beine/.test(t)&&!/ganzer/.test(t))s.delete('quad');if(s.has('inn')&&!/^beine/.test(t))s.delete('quad');if(s.has('wirb'))s.delete('lat');return s};
 // o.ruhig = ohne farbige Muskeln, o.ring = [Stelle, Farbe] für die Bilder richtig und falsch. ex.tl = Länge von Ober- und Unterschenkel, ex.kn = Knie nach innen, ex.nk = Hals
+// Lange Übungen rücken oder schrumpfen ein wenig, damit am Rand nichts abgeschnitten wird: [Größe, nach rechts, nach unten]
+const PLATZ={birddog:[.96,12.6],kobra:[1,11],nordic:[1,11],superman:[.95,2.5],deadbug:[1,-8],kasten:[1,-12],rudererg:[1,-10],burpee:[.97,3],handstand:[.98,2],haengen:[1,0,-7],kniehang:[1,0,-7],beinhang:[1,0,-7],klimmzug:[1,0,-4],negklimm:[1,0,-4]};
 function draw(ex,k,i=0,o={}){
+ const pl=PLATZ[ex.id],um=x=>pl?`<g transform="translate(${pl[1]} ${n1(183*(1-pl[0])+(pl[2]||0))}) scale(${pl[0]})">${x}</g>`:x;
  const A=ex.a[i%ex.a.length],B=ex.a[(i+1)%ex.a.length],p=pose(A,B,k),pr=ex.pr||{},f=ex.f,M=o.ruhig?new Set():muskeln(ex.mu),W=o.wer||wer(),mann=W[0]==='m';
  const s=Math.sin(p.t*rad),c=Math.cos(p.t*rad),sh=[p.hip[0]+T*s,p.hip[1]-T*c];
  const ht=(p.t+p.hd)*rad,nk=ex.nk||19,head=[sh[0]+nk*Math.sin(ht),sh[1]-nk*Math.cos(ht)];
@@ -38,7 +41,8 @@ function draw(ex,k,i=0,o={}){
   const [el,ha]=ik(a,p.h[n],UA,f?(n?(up?-1:1):(up?1:-1)):-1),[kn,fo]=ik(h,p.f[n],ex.tl||TH,(f?(n?1:-1):1)*(ex.kn?ex.kn[n]:1));
   arms.push([a,el,ha]);legs.push([h,kn,fo]);
  }
- if(!pr.noFloor)g+=`<ellipse cx="${n1((p.hip[0]+sh[0]+legs[1][2][0])/3)}" cy="183" rx="56" ry="4" fill="var(--fig-sh)"/><path d="M4 183H196" stroke="var(--fig-line)" stroke-width="2"/>`;
+ if(!pr.noFloor)g+=um(`<ellipse cx="${n1((p.hip[0]+sh[0]+legs[1][2][0])/3)}" cy="183" rx="56" ry="4" fill="var(--fig-sh)"/>`)+'<path d="M4 183H196" stroke="var(--fig-line)" stroke-width="2"/>';
+ const vorn=g;g='';
  if(pr.zeile)g+=`<rect x="8" y="98" width="184" height="85" fill="var(--fig-prop)" opacity=".75"/><path d="M6 99H194" stroke="var(--fig-line)" stroke-width="4" stroke-linecap="round"/><path d="M69 108V178M131 108V178" stroke="var(--fig-line)" stroke-width="1.500" opacity=".6"/>`;
  if(pr.wall)g+=`<path d="M${pr.wall} ${pr.wt??20}V183" stroke="var(--fig-line)" stroke-width="6"/>`;
  if(pr.box)g+=`<rect x="${pr.box[0]}" y="${pr.box[1]}" width="${pr.box[2]}" height="${pr.box[3]}" rx="4" fill="var(--fig-prop)"/>${pr.box[3]<14?`<path d="M${pr.box[0]+10} ${pr.box[1]+8}V182M${pr.box[0]+pr.box[2]-10} ${pr.box[1]+8}V182" stroke="var(--fig-prop)" stroke-width="5"/>`:''}`;
@@ -64,31 +68,32 @@ function draw(ex,k,i=0,o={}){
   return`<g transform="translate(${n1(fo[0])} ${n1(fo[1])}) rotate(${n1(a)})">${z==null?`<path d="M-4.400-3.800C-5.400-.6-6.600 2.400-6.300 6H16.200C17.300 3.400 14.600 1.900 11.200 1.100C8 .3 5.200-1.200 4.200-3.800Z" fill="${F}"/><path d="M-6.400 5.200H16.500C16.900 6.400 16.300 7.200 15.200 7.200H-5.200C-6.200 7.200-6.600 6.300-6.400 5.200Z" fill="var(--m-sohle)"/>`:`<g transform="translate(${BX} ${BY}) rotate(${n1(z)})"><path d="M-2.800 0C-2.600-3.200 1-3.400 3-2.600C5.200-1.800 6.300-.4 5.900 2H-1.800Z" fill="${F}"/><path d="M-2 1H6.100C6.300 2.200 5.800 2.800 4.800 2.800H-.600Z" fill="var(--m-sohle)"/></g><path d="M-4.400-3.800C-5.400-.6-6.600 2.400-6.300 6H11C13.600 5.400 13.400 1.700 11.200 1.100C8 .3 5.200-1.200 4.200-3.800Z" fill="${F}"/><path d="M-6.400 5.200H12.400C12.200 6.500 11.600 7.200 10.500 7.200H-5.200C-6.200 7.200-6.600 6.300-6.400 5.200Z" fill="var(--m-sohle)"/>`}</g>`};
  if(!f)for(const q of legs)q.push(stell(q));
  // ---------- Bein
- const bein=n=>{const[h,kn,fo]=legs[n],e=f?1:n,H=HAUT[e],S=HOSE[e],R=ROT[e],w=wB*(f?.86:1);let x='';
+ const aB=SEI[ex.id]?.[2],aA=SEI[ex.id]?.[3];
+ const bein=n=>{const[h,kn,fo]=legs[n],m=q=>M.has(q)&&(aB==null||aB===n),e=f?1:n,H=HAUT[e],S=HOSE[e],R=ROT[e],w=wB*(f?.86:1);let x='';
   x+=glied(kn,fo,...US,mann?H:S,'',w);
   if(mann)x+=glied(kn,fo,[[.72,3.900],[.86,3.8],[1,3.8]],[[.72,4.7],[.86,4],[1,4]],'var(--m-sohle)','',w);
   else x+=glied(kn,fo,[[.86,3.4],[1,3.2]],[[.86,3.5],[1,3.4]],H,'',w);
   x+=glied(h,kn,...OS,mann?H:S,'',w);
   if(mann)x+=glied(h,kn,mehr(bis(OS[0],.6),.9),mehr(bis(OS[1],.6),1.1),S,'',w);
   if(e&&!f)x+=glied(h,kn,[[.03,-8.2],[.2,-4.4],[.5,-3.2],[.8,-3.2],[1,-5]],[[.03,8.7],[.25,8.6],[.55,7.2],[.85,5.8],[1,5.4]],'#000',dk,w)+glied(kn,fo,[[.02,-5],[.2,-2.4],[.45,-1.800],[.75,-1.800],[1,-3.400]],[[.02,5.2],[.16,6.500],[.36,7.4],[.6,5.7],[.84,3.8],[1,3.700]],'#000',dk,w);
-  if(M.has('quad'))x+=glied(h,kn,f?[[.12,6.6],[.35,7.6],[.65,7],[.88,4.8]]:[[.16,8.7],[.35,8.8],[.65,7.500],[.9,5.600]],f?[[.12,5.6],[.35,6.8],[.65,6],[.88,4.4]]:[[.16,-2],[.45,.4],[.75,.2],[.92,-2.600]],R,mo,w);
-  if(M.has('hams'))x+=glied(h,kn,[[.14,-3],[.45,-.6],[.75,-.8],[.95,-2.6]],[[.14,8],[.3,8],[.6,6.500],[.95,5]],R,mo,w);
-  if(M.has('inn'))x+=f?glied(h,kn,n?[[.06,-2],[.4,-1.500],[.8,-2]]:[[.06,7.8],[.35,8.2],[.8,6]],n?[[.06,7.600],[.35,7.800],[.8,5.600]]:[[.06,-2],[.4,-1.500],[.8,-2]],R,mo,w):glied(h,kn,[[.08,4],[.4,4.500],[.85,3]],[[.08,4],[.4,3.500],[.85,2.500]],R,mo,w);
-  if(M.has('auss')&&f)x+=glied(h,kn,n?[[-.12,8.8],[.1,9.300],[.4,8.6]]:[[-.12,-3],[.1,-2],[.4,-4]],n?[[-.12,-3],[.1,-2],[.4,-4]]:[[-.12,9],[.1,9.500],[.4,8.6]],R,mo,w);
-  if(M.has('wade'))x+=glied(kn,fo,f?[[.08,4.6],[.3,5.4],[.6,4]]:[[.1,-1.800],[.4,-.6],[.7,-.8]],f?[[.08,4.8],[.3,6],[.6,4.4]]:[[.1,5.4],[.34,6.700],[.55,5.6],[.72,4]],R,mo,w);
-  if(M.has('schien'))x+=glied(kn,fo,[[.12,4.8],[.45,4.200],[.85,3.2]],[[.12,-1.500],[.45,-.8],[.85,-.6]],R,mo,w);
+  if(m('quad'))x+=glied(h,kn,f?[[.12,6.6],[.35,7.6],[.65,7],[.88,4.8]]:[[.16,8.7],[.35,8.8],[.65,7.500],[.9,5.600]],f?[[.12,5.6],[.35,6.8],[.65,6],[.88,4.4]]:[[.16,-2],[.45,.4],[.75,.2],[.92,-2.600]],R,mo,w);
+  if(m('hams'))x+=glied(h,kn,[[.14,-3],[.45,-.6],[.75,-.8],[.95,-2.6]],[[.14,8],[.3,8],[.6,6.500],[.95,5]],R,mo,w);
+  if(m('inn'))x+=f?glied(h,kn,n?[[.06,-2],[.4,-1.500],[.8,-2]]:[[.06,7.8],[.35,8.2],[.8,6]],n?[[.06,7.600],[.35,7.800],[.8,5.600]]:[[.06,-2],[.4,-1.500],[.8,-2]],R,mo,w):glied(h,kn,[[.08,4],[.4,4.500],[.85,3]],[[.08,4],[.4,3.500],[.85,2.500]],R,mo,w);
+  if(m('auss')&&f)x+=glied(h,kn,n?[[-.12,8.8],[.1,9.300],[.4,8.6]]:[[-.12,-3],[.1,-2],[.4,-4]],n?[[-.12,-3],[.1,-2],[.4,-4]]:[[-.12,9],[.1,9.500],[.4,8.6]],R,mo,w);
+  if(m('wade'))x+=glied(kn,fo,f?[[.08,4.6],[.3,5.4],[.6,4]]:[[.1,-1.800],[.4,-.6],[.7,-.8]],f?[[.08,4.8],[.3,6],[.6,4.4]]:[[.1,5.4],[.34,6.700],[.55,5.6],[.72,4]],R,mo,w);
+  if(m('schien'))x+=glied(kn,fo,[[.12,4.8],[.45,4.200],[.85,3.2]],[[.12,-1.500],[.45,-.8],[.85,-.6]],R,mo,w);
   return x+fuss(legs[n],n)};
  // ---------- Arm
  const boden=q=>!pr.noFloor&&q[1]>170;
  const hand2=n=>{const[,el,ha]=arms[n],w=Math.atan2(ha[1]-el[1],ha[0]-el[0])/rad,H=HAUT[f?1:n];if(boden(ha))return`<path d="M${n1(ha[0]-4.6)} ${n1(ha[1]-1)}C${n1(ha[0]-4.4)} ${n1(ha[1]-5.6)} ${n1(ha[0]+3)} ${n1(ha[1]-5)} ${n1(ha[0]+5)} ${n1(ha[1]-.4)}L${n1(ha[0]+8.400)} ${n1(ha[1]+2.200)}C${n1(ha[0]+9.400)} ${n1(ha[1]+4.600)} ${n1(ha[0]+7)} ${n1(ha[1]+4.900)} ${n1(ha[0]+5)} ${n1(ha[1]+4.900)}H${n1(ha[0]-3.400)}C${n1(ha[0]-5.600)} ${n1(ha[1]+4.900)} ${n1(ha[0]-5)} ${n1(ha[1]+1.500)} ${n1(ha[0]-4.6)} ${n1(ha[1]-1)}Z" fill="${H}"/>`;
   return`<g transform="translate(${n1(ha[0])} ${n1(ha[1])}) rotate(${n1(w)})"><path d="M-5-2.700C-2-4.400 3-4.600 5.300-2.400C6.800-.8 6.700 1.400 5.200 2.800C3 4.700-2 4.200-5 2.700Z" fill="${H}"/><path d="M-2.500-2.800C-.8-5.600 2-6 2.800-4.700C3.200-3.800 1.800-3.200.8-2.200Z" fill="${H}"/></g>`};
- const arm=n=>{const[a,el,ha]=arms[n],e=f?1:n,H=HAUT[e],R=ROT[e];let x=glied(el,ha,...UM,H,'',wA)+glied(a,el,...OA,H,'',wA);
+ const arm=n=>{const[a,el,ha]=arms[n],m=q=>M.has(q)&&(aA==null||aA===n),e=f?1:n,H=HAUT[e],R=ROT[e];let x=glied(el,ha,...UM,H,'',wA)+glied(a,el,...OA,H,'',wA);
   x+=glied(a,el,mehr(bis(OA[0],mann?.55:.42),.9),mehr(bis(OA[1],mann?.55:.42),.9),HEMD[e],'',wA);
   if(e&&!f)x+=glied(a,el,[[-.08,-4.600],[.2,-2.400],[.6,-1.800],[1,-3.600]],[[-.08,5],[.05,6.200],[.3,6.200],[.6,5],[1,4.100]],'#000',dk,wA);
-  if(M.has('schu'))x+=glied(a,el,[[-.18,2.6],[-.02,5.9],[.2,6],[.44,2.4]],[[-.18,2.6],[-.02,6],[.2,6],[.44,2.4]],R,mo,wA);
-  if(M.has('biz'))x+=glied(a,el,[[.32,3.6],[.5,5.4],[.75,5.200],[.95,3]],[[.32,-1],[.6,.6],[.95,-.6]],R,mo,wA);
-  if(M.has('triz'))x+=glied(a,el,[[.24,-1],[.55,.4],[.95,-1]],[[.24,4],[.45,5.500],[.7,4.900],[.95,3.400]],R,mo,wA);
-  if(M.has('griff'))x+=glied(el,ha,[[.06,3.200],[.25,4.400],[.7,3]],[[.06,3.200],[.25,4],[.7,2.8]],R,mo,wA);
+  if(m('schu'))x+=glied(a,el,[[-.18,2.6],[-.02,5.9],[.2,6],[.44,2.4]],[[-.18,2.6],[-.02,6],[.2,6],[.44,2.4]],R,mo,wA);
+  if(m('biz'))x+=glied(a,el,[[.32,3.6],[.5,5.4],[.75,5.200],[.95,3]],[[.32,-1],[.6,.6],[.95,-.6]],R,mo,wA);
+  if(m('triz'))x+=glied(a,el,[[.24,-1],[.55,.4],[.95,-1]],[[.24,4],[.45,5.500],[.7,4.900],[.95,3.400]],R,mo,wA);
+  if(m('griff'))x+=glied(el,ha,[[.06,3.200],[.25,4.400],[.7,3]],[[.06,3.200],[.25,4],[.7,2.8]],R,mo,wA);
   return x};
  const hand=arms[1][2],hand0=arms[0][2];
  if(pr.cable)g+=L([pr.cable,hand],'var(--fig-line)',2);
@@ -141,14 +146,19 @@ function draw(ex,k,i=0,o={}){
  g+=f?hand2(0)+hand2(1):hand2(1);
  if(pr.handle)g+=`<path d="M${n1(hand[0])} ${n1(hand[1]-8)}v16" stroke="var(--fig-iron)" stroke-width="5" stroke-linecap="round"/>`;
  if(o.ring){const[w,fa]=o.ring;if(!f&&(w==='ruecken'||w==='lende'))g+=L([0,.12,.25,.37,.5,.62,.75,.87,.98].map(u=>kp(u,-8.6)),fa,3.6);const mi=q=>[q[2][0]+4,Math.min(174,q[2][1]+2)],Z={knie:[legs[1][1]],knie0:[legs[0][1]],knies:[legs[0][1],legs[1][1]],hueft:[p.hip],lende:[kp(.2,-4)],ruecken:[kp(.55,-4)],schulter:f?[arms[0][0],arms[1][0]]:[sh],kopf:[head],ellb:[arms[1][1]],hand:[arms[1][2]],fuss:[mi(legs[1])],fuss0:[mi(legs[0])]}[w];for(const q of Z)g+=`<circle cx="${n1(q[0])}" cy="${n1(q[1])}" r="${w==='knies'||f&&w==='schulter'?13:16}" fill="${fa}" fill-opacity=".16" stroke="${fa}" stroke-width="3.5"/>`}
- return g}
+ return vorn+um(g)}
 // Wer vormacht: w oder m, mit g dahinter graue Haare
 let wer=()=>'w';
 // Haltung aus haltung.js: k = 0 falsch, k = 1 richtig, dazwischen wird ausgebessert
 function haltung(id,k){const H=HAL[id],e=UEB[id],[w,p,,x={}]=H,r=x.r==null?e.a[1]:typeof x.r==='number'?e.a[x.r]:x.r;return draw({...e,f:x.f??e.f,tl:x.tl,pr:{...e.pr,...x.pr},a:[p,r],kn:x.kn?.map(v=>v+(1-v)*k),nk:x.nk&&k<1?x.nk+(19-x.nk)*k:0,hk:1-k},k,0,{ruhig:1,ring:[w,k>.5?'var(--gras)':'var(--bahn)']})}
 const svg=(id,o={})=>`<svg class="fig ${o.c||''}" viewBox="0 -14 200 206" ${o.live?`data-fig="${id}"`:''} role="img" aria-label="Darstellung: ${UEB[id].n}">${draw(UEB[id],1)}</svg>`;
 const calm=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Einseitige Übungen zeigen die Seite, die gerade dran ist: Das Bild wird gespiegelt, wenn es von sich aus die andere zeigt. b = 1 bis -1, dazwischen dreht sich der Mensch um
+const dreh=(x,b=1)=>b===1?x:`<g transform="translate(${n1(100-100*b)} 0) scale(${b.toFixed(3)} 1)">${x}</g>`,wie=(id,s)=>!s||s===SEI[id]?.[0]?1:-1;
+// s = l, r oder w (abwechselnd, mindestens vier Sekunden je Seite). Liefert Seite und Drehung
+function seite(ex,s,x){if(s!=='w')return[s,wie(ex.id,s)];const n=ex.a.length*Math.max(1,Math.round(4*(ex.sp||.75)/ex.a.length)),z=Math.floor(x/n),q=z%2?'r':'l',b=wie(ex.id,q),u=(x-z*n)/(ex.sp||.75)/.36;return[q,u<1&&z&&!calm?-b*Math.cos(Math.PI*u):b]}
+const zeig=(id,s)=>{const q=s==='w'?'l':s;return dreh(draw(UEB[id],1),wie(id,q))};
 let last=0;
-function loop(t){if(t-last>32&&!document.hidden){last=t;for(const s of document.querySelectorAll('[data-fig]')){const ex=UEB[s.dataset.fig],sp=(ex.sp||.75)*(calm?.25:1),x=t/1000*sp,i=Math.floor(x),u=x-i,k=Math.min(1,Math.max(0,(u-.08)/.78));s.innerHTML=draw(ex,k*k*(3-2*k),i)}}requestAnimationFrame(loop)}
+function loop(t){if(t-last>32&&!document.hidden){last=t;for(const s of document.querySelectorAll('[data-fig]')){const ex=UEB[s.dataset.fig],sp=(ex.sp||.75)*(calm?.25:1),x=t/1000*sp,i=Math.floor(x),u=x-i,k=Math.min(1,Math.max(0,(u-.08)/.78)),[q,b]=seite(ex,s.dataset.seite,x);s.innerHTML=dreh(draw(ex,k*k*(3-2*k),i),b);if(s.dataset.seite==='w'&&s.q!==q){s.q=q;const B=s.parentNode.querySelector('.seb');if(B)B.innerHTML=AVO.seb(ex.id,q)}}}requestAnimationFrame(loop)}
 if(typeof requestAnimationFrame!=='undefined')requestAnimationFrame(loop);
-return{svg,draw,haltung,muskeln,wer:f=>{wer=typeof f==='function'?f:()=>f}}})();
+return{svg,draw,zeig,haltung,muskeln,wer:f=>{wer=typeof f==='function'?f:()=>f}}})();

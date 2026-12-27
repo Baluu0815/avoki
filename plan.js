@@ -141,9 +141,9 @@ function athletik(p,step,adj,v){
  const gym=p.gear.includes('gym');
  if(gym)add(v%2?'hipthrust':'lhknie',{sets:S,r:de?6:clamp(6+wk,5,8),rest:90});
  const N=clamp(3+Math.floor(step/2)+Math.round(adj),3,10);
- if(v%2)add('kopenhagen',{sets:2,s:clamp(15+Math.min(step,6)*2.5,15,30),rest:45});add('nordic',{sets:de?2:Math.min(S,3),r:N,rest:75});
+ if(v%2)add('kopenhagen',{sets:2,s:clamp(Math.round(15+Math.min(step,6)*2.5),15,30),rest:45});add('nordic',{sets:de?2:Math.min(S,3),r:N,rest:75});
  add(v%2?'pistol':'einbeinstuhl',{sets:2,r:clamp(5+wk,5,8),rest:60});add('einbeinwaden',{sets:2,r:clamp(12+wk*2,12,18),rest:40});
- if(!(v%2))add('kopenhagen',{sets:2,s:clamp(15+Math.min(step,6)*2.5,15,30),rest:45});
+ if(!(v%2))add('kopenhagen',{sets:2,s:clamp(Math.round(15+Math.min(step,6)*2.5),15,30),rest:45});
  for(const id of v%2?['baer','seitstuetz','hollow']:['plank','baer','seitstuetz'])add(id,{sets:2,s:clamp(25+lv*5+wk*3,25,50),rest:30});
  return{title:'Athletik',main,warm,cool:cd}}
 function mob(p,step,v){
@@ -214,7 +214,17 @@ function food(p,ohne){
   kein:z==='ab'&&!cut?(alt?'alt':'leicht'):'',ba:30,zu:Math.round(k*.18/4/5)*5,gs:Math.round(k*.1/9),sa:6,water:clamp(Math.round(p.kg*.026*4)/4,1.5,2.5)}}
 // Verbrauch durch Sport, ohne den Grundumsatz in dieser Zeit (Richtwerte aus dem Compendium of Physical Activities)
 const MET={lauf:7,geh:4,kraft:4,cali:4.3,hiit:7,ath:6,mob:2.3,bal:2.8};
-const burn=(l,kg)=>Math.round((l.km&&l.kind==='lauf'?.95*kg*l.km:l.km&&l.kind==='geh'?.55*kg*l.km:((l.met||MET[l.kind]||3.5)-1)*kg*l.min/60)/5)*5;
+// Teile einer Lauf- oder Geheinheit. Dehnen und Gleichgewicht danach zählen als leichte Bewegung
+const TEIL={warm:3.8,geh:4.3,lauf:7.5,schnell:10,trab:6,sprint:12,aus:3,locker:3.3,zueg:4.8,lo:3.3},LEICHT=2.3;
+// z = [Sekunden, Teil] von allem, was gemacht wurde. Ergebnis: met im Schnitt und gm = Minuten auf den Beinen
+const teile=(z,titel)=>{let s=0,m=0,g=0;for(const[t,k]of z){const w=TEIL[k]?(titel==='Sprints'&&k==='warm'?7:TEIL[k]):LEICHT;s+=t;m+=t*w;if(TEIL[k])g+=t}return s?{met:Math.round(m/s*10)/10,gm:Math.round(g/6)/10}:null};
+const planT=s=>teile([...s.seg.map(x=>[x.s,x.t]),[Math.max(0,s.min*60-s.seg.reduce((a,x)=>a+x.s,0)),'']],s.title);
+// Strecke oder Zeit, nie beides: Die Strecke gilt nur, wenn sie zur Zeit passt. Je km kostet Gehen etwa 0,55 und Laufen 0,95 kcal pro kg
+const tempo=l=>l.km/((l.gm||l.min)/60),strecke=l=>l.km>0&&(l.kind==='lauf'||l.kind==='geh')&&l.min>0&&tempo(l)>=(l.kind==='lauf'?3.5:2)&&tempo(l)<=(l.kind==='lauf'?24:11);
+const burn=(l,kg)=>Math.round((strecke(l)?clamp(.55+(tempo(l)-5.5)*.16,.55,.95)*kg*l.km+Math.max(0,l.min-(l.gm||l.min))*(LEICHT-1)*kg/60:((l.met||MET[l.kind]||3.5)-1)*kg*l.min/60)/5)*5;
+// Schritte: Der Tagesbedarf enthält schon so viele Schritte, wie zum Alltag gehören. Nur was darüber liegt, zählt dazu
+const GRUND=[3000,5000,8000],schrittL=p=>p.cm*.00414;
+const schrittK=(p,n)=>Math.round(.53*p.kg*Math.max(0,n)*schrittL(p)/1000/5)*5;
 const BMI=p=>{const b=bmi(p),y=p.age<18;return{b:Math.round(b*10)/10,t:y?'':b<18.5?'unter dem Normalbereich':b<25?'im Normalbereich':b<30?'etwas über dem Normalbereich':'deutlich über dem Normalbereich'}};
 // Abnehmen in kleinen Etappen von 5 Prozent. Die Leitlinie nennt ab BMI 35 zehn Prozent, das sind dann zwei Etappen
 const etappe=(p,start)=>{const b=start/(p.cm/100)**2;if(zielG(p)!=='ab'||b<25||(p.age>=65&&b<30))return null;return{start,ziel:Math.round(start*.95*2)/2,weit:b>=35?Math.round(start*.9*2)/2:0}};
@@ -230,5 +240,5 @@ function meals(p,day,saved={},ohne){
   const f=F.young?1:clamp(Math.round(F.kcal*SHARE[s]/calc(r).k*4)/4,.75,2);o[s]={r,f,v:calc(r,f),n:l.length}}
  return o}
 const hr=p=>{const m=208-.7*p.age;return[Math.round(m*.6/5)*5,Math.round(m*.75/5)*5]};
-return{mit,has,gewichte,KN,ORTE,arten,ERSATZ,key,wd,monday,bmi,BMI,etappe,gentle,alltag,braucht,darf,vorschlag,kLevel,at,ortAm,kinds,session,week,alt,pool,food,zielG,burn,MET,calc,fits,meals,hr,clamp,minutes,ok,halt,hl,vorlauf}})();
+return{mit,has,gewichte,KN,ORTE,arten,ERSATZ,key,wd,monday,bmi,BMI,etappe,gentle,alltag,braucht,darf,vorschlag,kLevel,at,ortAm,kinds,session,week,alt,pool,food,zielG,burn,strecke,teile,planT,GRUND,schrittL,schrittK,MET,calc,fits,meals,hr,clamp,minutes,ok,halt,hl,vorlauf}})();
 if(typeof module!=='undefined')module.exports=PLAN;

@@ -45,7 +45,9 @@ const sagt=(p,h,o={})=>`<div class="avs ${o.s||'li'} ${o.c||''}">${p?svg(p,{g:o.
 
 // ---------- Trainerszene: Mensch links, Avoki rechts daneben
 const GR=.8,steht=(p,g)=>`<g transform="translate(233 ${(183-54*GR).toFixed(1)}) scale(${GR})">${bild(p,g,-2.4)}</g>`,rahmen=(mensch,avo,t,x='')=>`<svg class="fig szene" viewBox="0 -14 270 206" role="img" aria-label="${t}" ${x}><path d="M196 183H266" stroke="var(--fig-line)" stroke-width="2"/><ellipse cx="233" cy="184" rx="27" ry="3.500" fill="var(--fig-sh)"/>${mensch}<g class="tr">${avo}</g></svg>`;
-const szene=(id,p='zeig')=>rahmen(`<g data-fig="${id}">${FIG.draw(UEB[id],1)}</g>`,steht(p),`${UEB[id].n}: So sieht die Bewegung aus. Avoki steht daneben.`);
+// Welche Seite dran ist, sagt eine kleine Blase über Avoki. s = l, r oder w (abwechselnd)
+const seb=(id,s)=>{const L=seiteZ(id,s),h=L.length*15+9,y=93-h;return`<rect x="194.500" y="${y}" width="75" height="${h}" rx="9" fill="var(--hellg)"/><path d="M226 ${y+h-1}L233 ${y+h+7}L240 ${y+h-1}Z" fill="var(--hellg)"/>${L.map((z,i)=>`<text x="233" y="${y+17+i*15}">${z}</text>`).join('')}`};
+const szene=(id,p='zeig',s='')=>{if(!SEI[id])s='';return rahmen(`<g data-fig="${id}"${s?` data-seite="${s}"`:''}>${FIG.zeig(id,s)}</g>${s?`<g class="seb">${seb(id,s==='w'?'l':s)}</g>`:''}`,steht(p),`${UEB[id].n}${s==='l'||s==='r'?', '+seiteT(id,s):''}: So sieht die Bewegung aus. Avoki steht daneben.`)};
 // Ausbessern: erst der Fehler, dann bessert der Mensch die Haltung aus. Antippen hält ein Bild fest
 const FAL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',RI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 const besser=id=>!HAL[id]?'':`<div class="bes" data-bes="${id}"><div class="fbig">${rahmen(`<g class="me">${FIG.haltung(id,0)}</g>`,steht('halt'),`${UEB[id].n}: zuerst der Fehler, dann die richtige Haltung`)}</div><div class="avs ob"><div class="blase"><button class="fa" data-a="bes" data-v="0" aria-pressed="true">${FAL}<span><b>Falsch:</b> ${UEB[id].x}</span></button><button class="ri" data-a="bes" data-v="1" aria-pressed="false">${RI}<span><b>Richtig:</b> ${HAL[id][2]}</span></button></div></div></div>`;
@@ -57,8 +59,4 @@ function male(b,t){const h=b.dataset.halt;b.t0??=t;const k=h!=null?+h:calm?1:sta
 if(typeof requestAnimationFrame!=='undefined'){let l=0;const lauf=t=>{if(t-l>32&&!document.hidden){l=t;for(const b of document.querySelectorAll('[data-bes]'))male(b,t)}requestAnimationFrame(lauf)};requestAnimationFrame(lauf)}
 const A={bes(v,el){const b=el.closest('[data-bes]');if(b.dataset.halt===v){delete b.dataset.halt;b.t0=performance.now()-(v==='1'?(Z[0]+Z[1])*1000:0)}else b.dataset.halt=v}};
 
-// ---------- Stimme
-const kann=typeof speechSynthesis!=='undefined';
-function sprich(t,fertig){if(!kann)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';const L=speechSynthesis.getVoices(),v=L.find(v=>v.lang.replace('_','-')==='de-DE'&&v.localService);if(v)u.voice=v;if(fertig)u.onend=u.onerror=fertig;speechSynthesis.speak(u)}catch{}}
-const still=()=>{try{speechSynthesis.cancel()}catch{}};
-return{svg,bild,kopf,sagt,szene,besser,sprich,still,kann,A,POSEN:Object.keys(ARM)}})();
+return{svg,bild,kopf,sagt,szene,seb,besser,A,POSEN:Object.keys(ARM)}})();
