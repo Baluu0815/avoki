@@ -33,6 +33,7 @@ const tipp=()=>{const L=tipps();return`<div class="tipz">${AVO.kopf()}<p><b>Mein
 const B={
  tr:{n:'Training',s:'Deine Einheit für heute'},
  med:{n:'Medikamente',s:'Mit Uhrzeit zum Abhaken',da:()=>S.med.length,a:'med',z:()=>MEDI.karte()},
+ wie:{n:'Wiegetag',get s(){const t=MASS.tag();return t==null?'Einmal pro Woche':'Jeden '+TAG[t]},da:()=>MASS.da(),get a(){return MASS.tag()==null?'wgtag':''},z:()=>MASS.karte()},
  tag:{n:'Dein Tag',s:'Kalorien und Makros',da:()=>TGB.an(),a:'tagan',z:()=>TGB.karte()},
  sup:{n:'Supplemente',s:'Zum Abhaken',da:()=>S.sup.length,a:'sup',z:()=>SUPS.karte()},
  was:{n:'Wasser',s:'Gläser zählen',z:wasser},

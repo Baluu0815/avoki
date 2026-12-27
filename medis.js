@@ -46,7 +46,7 @@ function ics(){
 
 // Solange Avoki offen ist, meldet sie sich zur eingetragenen Zeit
 let zuletzt=uhr();
-setInterval(()=>{const j=uhr();if(j===zuletzt)return;const L=S.p&&S.med.length?offen(today()).filter(x=>!x.da&&x.z<=j&&x.z>zuletzt):[];zuletzt=j;if(!L.length)return;if(ruhig()&&tab==='heute'&&!$('#sch')?.value){const y=scrollY;render();scrollTo(0,y)}toast(`Es ist ${L[0].z} Uhr: ${liste([...new Set(L.map(x=>x.m.n))])}`)},1e4);
+setInterval(()=>{const j=uhr();if(j===zuletzt)return;const L=S.p&&S.med.length?offen(today()).filter(x=>!x.da&&x.z<=j&&x.z>zuletzt):[];zuletzt=j;if(!L.length)return;if(ruhig()&&tab==='heute'&&!getippt()){const y=scrollY;render();scrollTo(0,y)}toast(`Es ist ${L[0].z} Uhr: ${liste([...new Set(L.map(x=>x.m.n))])}`)},1e4);
 
 const A={
  med:()=>sheet(sicht),medauf(v){auf(S.med.find(m=>m.i===v))},

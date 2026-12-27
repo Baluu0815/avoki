@@ -18,7 +18,7 @@ const OS=[[[-.12,4],[.02,8.6],[.25,9.5],[.55,8.6],[.85,6.6],[1,6],[1.1,3.2]],[[-
  US=[[[-.09,3.2],[.02,6],[.16,5.6],[.45,4.7],[.8,3.7],[1,3.6],[1.06,2]],[[-.09,3.200],[.02,5.4],[.16,6.500],[.36,7.4],[.6,5.7],[.84,3.8],[1,3.8],[1.06,2]]],
  OA=[[[-.16,2.6],[.02,5.6],[.3,5.5],[.6,5.2],[.9,4.3],[1.08,2.2]],[[-.16,2.6],[.02,5.8],[.3,5.7],[.6,5],[.9,4.3],[1.08,2.2]]],
  UM=[[[-.1,2.2],[.03,4.3],[.25,4.8],[.6,3.8],[.9,2.9],[1,2.6]],[[-.1,2.2],[.03,4.2],[.25,4.4],[.6,3.5],[.9,2.8],[1,2.6]]];
-const bis=(L,u)=>{const o=[];for(let i=0;i<L.length;i++){if(L[i][0]<=u)o.push(L[i]);else{const a=L[i-1],b=L[i],k=(u-a[0])/(b[0]-a[0]);const w=[u,a[1]+(b[1]-a[1])*k];o.push(w,w);break}}return o},mehr=(L,d)=>{let v,n;return L.map(q=>v===q?n:(v=q,n=[q[0],q[1]+d]))};
+const bis=(L,u)=>{const o=[];for(let i=0;i<L.length;i++){if(L[i][0]<=u)o.push(L[i]);else{const a=L[i-1],b=L[i],k=(u-a[0])/(b[0]-a[0]);const w=[u,a[1]+(b[1]-a[1])*k];o.push(w,w);break}}return o},ab=(L,u)=>{const i=L.findIndex(q=>q[0]>u),a=L[i-1],b=L[i],w=[u,a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0])];return[w,w,...L.slice(i)]},mehr=(L,d)=>{let v,n;return L.map(q=>v===q?n:(v=q,n=[q[0],q[1]+d]))};
 // Muskeln aus dem Text der Übung
 const MU={quad:/^beine|, beine|und beine|vorderer oberschenkel|^oberschenkel|ganzer kö|^kreislauf$|kreislauf und hüfte|balance/,hams:/hintere beine|hinterer oberschenkel|ganzer kö/,po:/\bpo\b|^hüfte$|hüfte und sprung|ganzer kö/,huef:/vordere hüfte|^hüfte|(bauch|kreislauf|beine|rücken) und hüfte/,auss:/(äußere|seitliche) hüfte|gleichgewicht, hüfte/,inn:/innenseite/,wade:/waden|füße|sprunggelenk|sprungkraft|gleichgewicht/,schien:/schienbein/,bauch:/bauch|rumpf/,seit:/seitlicher/,brust:/brust/,lat:/breiter rücken|(schulter|rumpf|hüfte, brust) und rücken|^rücken|ganzer kö/,ruo:/oberer rücken/,ruu:/unterer rücken|(po|beine) und rücken/,wirb:/wirbel/,nack:/nacken/,schu:/schulter|ganzer kö/,triz:/trizeps|und arme/,biz:/bizeps/,griff:/griff/,herz:/kreislauf/};
 const muskeln=t=>{t=t.toLowerCase();const s=new Set(Object.keys(MU).filter(k=>MU[k].test(t)));if(s.has('seit'))s.delete('bauch');if(/hintere beine/.test(t)&&!/ganzer/.test(t))s.delete('quad');if(s.has('inn')&&!/^beine/.test(t))s.delete('quad');if(s.has('wirb'))s.delete('lat');return s};
@@ -88,7 +88,7 @@ function draw(ex,k,i=0,o={}){
  const hand2=n=>{const[,el,ha]=arms[n],w=Math.atan2(ha[1]-el[1],ha[0]-el[0])/rad,H=HAUT[f?1:n];if(boden(ha))return`<path d="M${n1(ha[0]-4.6)} ${n1(ha[1]-1)}C${n1(ha[0]-4.4)} ${n1(ha[1]-5.6)} ${n1(ha[0]+3)} ${n1(ha[1]-5)} ${n1(ha[0]+5)} ${n1(ha[1]-.4)}L${n1(ha[0]+8.400)} ${n1(ha[1]+2.200)}C${n1(ha[0]+9.400)} ${n1(ha[1]+4.600)} ${n1(ha[0]+7)} ${n1(ha[1]+4.900)} ${n1(ha[0]+5)} ${n1(ha[1]+4.900)}H${n1(ha[0]-3.400)}C${n1(ha[0]-5.600)} ${n1(ha[1]+4.900)} ${n1(ha[0]-5)} ${n1(ha[1]+1.500)} ${n1(ha[0]-4.6)} ${n1(ha[1]-1)}Z" fill="${H}"/>`;
   return`<g transform="translate(${n1(ha[0])} ${n1(ha[1])}) rotate(${n1(w)})"><path d="M-5-2.700C-2-4.400 3-4.600 5.300-2.400C6.800-.8 6.700 1.400 5.200 2.800C3 4.700-2 4.200-5 2.700Z" fill="${H}"/><path d="M-2.500-2.800C-.8-5.600 2-6 2.800-4.700C3.200-3.800 1.800-3.200.8-2.200Z" fill="${H}"/></g>`};
  const arm=n=>{const[a,el,ha]=arms[n],m=q=>M.has(q)&&(aA==null||aA===n),e=f?1:n,H=HAUT[e],R=ROT[e];let x=glied(el,ha,...UM,H,'',wA)+glied(a,el,...OA,H,'',wA);
-  x+=glied(a,el,mehr(bis(OA[0],mann?.55:.42),.9),mehr(bis(OA[1],mann?.55:.42),.9),HEMD[e],'',wA);
+  if(!o.mb)x+=glied(a,el,mehr(bis(OA[0],mann?.55:.42),.9),mehr(bis(OA[1],mann?.55:.42),.9),HEMD[e],'',wA);
   if(e&&!f)x+=glied(a,el,[[-.08,-4.600],[.2,-2.400],[.6,-1.800],[1,-3.600]],[[-.08,5],[.05,6.200],[.3,6.200],[.6,5],[1,4.100]],'#000',dk,wA);
   if(m('schu'))x+=glied(a,el,[[-.18,2.6],[-.02,5.9],[.2,6],[.44,2.4]],[[-.18,2.6],[-.02,6],[.2,6],[.44,2.4]],R,mo,wA);
   if(m('biz'))x+=glied(a,el,[[.32,3.6],[.5,5.4],[.75,5.200],[.95,3]],[[.32,-1],[.6,.6],[.95,-.6]],R,mo,wA);
@@ -116,18 +116,22 @@ function draw(ex,k,i=0,o={}){
   if(M.has('ruu'))x+=rumpf([[.08,-3.400],[.3,-1.600],[.5,-3]],[[.08,8.600],[.25,6.800],[.5,6.8]],R,mo);
   if(M.has('wirb'))x+=rumpf([[.06,-4],[.5,-3.400],[1,-3]],[[.06,8.6],[.25,6.8],[.5,6.700],[.8,8.200],[1,4.400]],R,mo);
   return x};
+ const h=-hoch/T,VW=mann?[[-.14,6],[-.04,12.6],[.1,12.6],[.36,11],[.62,13],[.8,15],[.92+h,15.2],[1+h,12],[1.05+h*.8,6.5],[1.08+h*.5,3.6]]:[[-.14,6],[-.04,13.400],[.08,13.2],[.36,9.8],[.6,12.2],[.8,13.4],[.92+h,14],[1+h,11.2],[1.04+h*.8,6],[1.07+h*.5,3.4]];
  const rumpfV=()=>{ // von vorne oder hinten
-  const Z=(u,w)=>[p.hip[0]+(sh[0]-p.hip[0])*u+c*w,p.hip[1]+(sh[1]-p.hip[1])*u+s*w],h=-hoch/T,W=mann?[[-.14,6],[-.04,12.6],[.1,12.6],[.36,11],[.62,13],[.8,15],[.92+h,15.2],[1+h,12],[1.05+h*.8,6.5],[1.08+h*.5,3.6]]:[[-.14,6],[-.04,13.400],[.08,13.2],[.36,9.8],[.6,12.2],[.8,13.4],[.92+h,14],[1+h,11.2],[1.04+h*.8,6],[1.07+h*.5,3.4]],Q=(v,col,x)=>form([...je(v,q=>Z(q[0],q[1])),...je(v,q=>Z(q[0],-q[1])).reverse()],col,x);
-  let x=Q(W,HEMD[1])+Q(mehr(bis(W,.13),.3),HOSE[1]);const R=ROT[1],E=(u,w,a,b)=>{const q=Z(u,w);return`<ellipse cx="${n1(q[0])}" cy="${n1(q[1])}" rx="${a}" ry="${b}" transform="rotate(${n1(p.t)} ${n1(q[0])} ${n1(q[1])})" fill="${R}"${mo}/>`};
+  const Z=(u,w)=>[p.hip[0]+(sh[0]-p.hip[0])*u+c*w,p.hip[1]+(sh[1]-p.hip[1])*u+s*w],W=VW,Q=(v,col,x)=>form([...je(v,q=>Z(q[0],q[1])),...je(v,q=>Z(q[0],-q[1])).reverse()],col,x);
+  let x=(o.mb?Q(ab(W,.02),HAUT[1])+(mann?[-1,1].map(q=>`<path d="M${[Z(.66,q*1.4),Z(.6,q*5.5),Z(.66,q*10)].map(v=>v.map(n1).join(' ')).join('Q').replace(/Q([^Q]*)$/,' $1')}" fill="none" stroke="${HAUT[0]}" stroke-width="1.100" stroke-linecap="round"/>`).join(''):Q(mehr(ab(W,.56),.3),HEMD[1]))+`<ellipse cx="${n1(Z(.24,0)[0])}" cy="${n1(Z(.24,0)[1])}" rx="1" ry="1.500" fill="${HAUT[0]}"/>`:Q(W,HEMD[1]))+Q(mehr(bis(W,.13),.3),HOSE[1]);const R=ROT[1],E=(u,w,a,b)=>{const q=Z(u,w);return`<ellipse cx="${n1(q[0])}" cy="${n1(q[1])}" rx="${a}" ry="${b}" transform="rotate(${n1(p.t)} ${n1(q[0])} ${n1(q[1])})" fill="${R}"${mo}/>`};
   if(M.has('brust'))x+=E(.76,-6,5.600,4.600)+E(.76,6,5.600,4.600);
   if(M.has('bauch')||M.has('wirb'))x+=Q([[.16,4.4],[.4,4.800],[.62,4.600]],R,mo);
   if(M.has('seit'))x+=E(.36,-7.6,3,10)+E(.36,7.6,3,10);
   if(M.has('ruo')||M.has('nack'))x+=E(1.0+h,-7,5.400,2.400)+E(1.0+h,7,5.400,2.400);
   if(M.has('po')&&pr.hinten)x+=E(0,-6,5.600,5.600)+E(0,6,5.600,5.600);
   return x};
+ // Maßband um Rumpf, Arm oder Bein, nur von vorne. o.mb = Stellen aus mass.js, BD = [Glied, Stelle 0 bis 1, halbe Breite, Bogen]
+ const BD={br:[0,.76,0,2.6],ta:[0,.42,0,2.2],ba:[0,.24,0,2.6],hu:[0,-.06,15.8,3],ar:[1,.5,5.4,1.200],os:[2,.34,8,1.800],wa:[3,.3,6.300,1.500]};
+ const gurt=(...L)=>L.filter(k=>o.mb?.includes(k)).map(k=>{const[t,u,b,q]=BD[k],[a,e]=t?t===1?[arms[1][0],arms[1][1]]:t===2?[legs[1][0],legs[1][1]]:[legs[1][1],legs[1][2]]:[p.hip,sh],w=b||(i=>VW[i-1][1]+(VW[i][1]-VW[i-1][1])*(u-VW[i-1][0])/(VW[i][0]-VW[i-1][0]))(VW.findIndex(x=>x[0]>u)),m=[a[0]+(e[0]-a[0])*u,a[1]+(e[1]-a[1])*u],r=Math.atan2(e[1]-a[1],e[0]-a[0])/rad+(t?-90:90),d=`M${-w-.6} 0Q0 ${2*q} ${w+.6} 0`,z=(f,s,x='')=>`<path d="${d}" fill="none" stroke="${f}" stroke-width="${s}"${x}/>`;return`<g class="mb" data-k="${k}" transform="translate(${n1(m[0])} ${n1(m[1])}) rotate(${n1(r)})">${z('var(--mbd2)',5.2)}${z('var(--mbd)',4)}<g transform="translate(0 -1)">${z('var(--mbd2)',1.900,' stroke-dasharray=".6 1.700"')}</g></g>`}).join('');
  const herz=q=>`<path transform="translate(${n1(q[0])} ${n1(q[1])})" d="M0 4.600C-6 .6-5.400-3.600-2.700-3.800C-1.200-3.900-.3-2.900 0-2C.3-2.900 1.200-3.900 2.700-3.800C5.400-3.600 6 .6 0 4.600Z" fill="var(--fig-on)" stroke="#fff" stroke-width="1.300" paint-order="stroke"/>`;
  const poS=()=>{let x='';if(M.has('po'))x+=rumpf([[-.16,-2.6],[-.02,-1.600],[.13,-3]],[[-.16,5.4],[-.03,9.4],[.07,9.500],[.16,8]],ROT[1],mo);if(M.has('huef'))x+=rumpf([[-.16,6.8],[-.02,8],[.14,7.200]],[[-.16,-1],[-.02,-1],[.14,-1]],ROT[1],mo);if(M.has('auss'))x+=rumpf([[-.12,4],[.02,4.600],[.14,3]],[[-.12,4],[.02,4.600],[.14,3]],ROT[1],mo);return x};
- if(f){g+=bein(0)+bein(1)+hals()+(pr.hinten?'':'')+rumpfV()+arm(0)+arm(1)+(M.has('herz')&&!pr.hinten?herz([p.hip[0]+(sh[0]-p.hip[0])*.74+5*c,p.hip[1]+(sh[1]-p.hip[1])*.74+5*s]):'')+kopf()}
+ if(f){g+=bein(0)+bein(1)+hals()+rumpfV()+gurt('br','ta','ba','hu')+arm(0)+arm(1)+gurt('ar','os','wa')+(M.has('herz')&&!pr.hinten?herz([p.hip[0]+(sh[0]-p.hip[0])*.74+5*c,p.hip[1]+(sh[1]-p.hip[1])*.74+5*s]):'')+kopf()}
  else g+=arm(0)+hand2(0)+bein(0)+hals()+rumpfS()+bein(1)+poS()+(M.has('herz')?herz(kp(.72,2.600)):'')+(M.has('nack')?rumpf([[.9,-1],[1.05,-.6],[1.14,-1]],[[.9,6],[1.05,5],[1.14,4]],ROT[1],mo):'')+kopf();
  if(pr.pad){const q=legs[1][2];g+=`<circle cx="${n1(q[0]+pr.pad[0])}" cy="${n1(q[1]+pr.pad[1])}" r="7" fill="var(--fig-iron)"/>`}
  if(pr.bandh)g+=L([hand0,hand],'var(--gras)',3);
@@ -158,7 +162,10 @@ const dreh=(x,b=1)=>b===1?x:`<g transform="translate(${n1(100-100*b)} 0) scale($
 // s = l, r oder w (abwechselnd, mindestens vier Sekunden je Seite). Liefert Seite und Drehung
 function seite(ex,s,x){if(s!=='w')return[s,wie(ex.id,s)];const n=ex.a.length*Math.max(1,Math.round(4*(ex.sp||.75)/ex.a.length)),z=Math.floor(x/n),q=z%2?'r':'l',b=wie(ex.id,q),u=(x-z*n)/(ex.sp||.75)/.36;return[q,u<1&&z&&!calm?-b*Math.cos(Math.PI*u):b]}
 const zeig=(id,s)=>{const q=s==='w'?'l':s;return dreh(draw(UEB[id],1),wie(id,q))};
+// Maßband anlegen: die ganze Person mit allen Stellen oder ein Ausschnitt mit einer. Mitte und halbe Größe des Ausschnitts
+const STEH={id:'mass',mu:'',f:1,a:[[100,100.4,0,[[69.5,101.5],[130.5,101.5]],[[87,176],[113,176]]]],pr:{}},RU=[100,82,32],BE=[107,138,38],AUS={br:RU,ar:[118,68,28],ta:RU,ba:RU,hu:RU,os:BE,wa:BE};
+const mass=(k,t='')=>{const[x,y,r]=AUS[k]||[];return`<svg class="fig" viewBox="${k?`${x-r} ${y-r} ${2*r} ${2*r}`:'48 6 104 182'}" ${t?`role="img" aria-label="${t}"`:'aria-hidden="true"'}>${draw(STEH,1,0,{ruhig:1,mb:k?[k]:Object.keys(AUS)})}</svg>`};
 let last=0;
 function loop(t){if(t-last>32&&!document.hidden){last=t;for(const s of document.querySelectorAll('[data-fig]')){const ex=UEB[s.dataset.fig],sp=(ex.sp||.75)*(calm?.25:1),x=t/1000*sp,i=Math.floor(x),u=x-i,k=Math.min(1,Math.max(0,(u-.08)/.78)),[q,b]=seite(ex,s.dataset.seite,x);s.innerHTML=dreh(draw(ex,k*k*(3-2*k),i),b);if(s.dataset.seite==='w'&&s.q!==q){s.q=q;const B=s.parentNode.querySelector('.seb');if(B)B.innerHTML=AVO.seb(ex.id,q)}}}requestAnimationFrame(loop)}
 if(typeof requestAnimationFrame!=='undefined')requestAnimationFrame(loop);
-return{svg,draw,zeig,haltung,muskeln,wer:f=>{wer=typeof f==='function'?f:()=>f}}})();
+return{svg,draw,zeig,haltung,muskeln,mass,wer:f=>{wer=typeof f==='function'?f:()=>f}}})();
