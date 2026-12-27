@@ -81,6 +81,21 @@ h2.gut{color:var(--gruen)}.hz h2.gut{display:flex;flex-wrap:wrap;align-items:cen
 .balk{height:12px;border-radius:6px;background:var(--hellg2);overflow:hidden}.balk i{display:block;height:100%;background:var(--gras);border-radius:6px 4px 4px 6px;transition:width .3s}
 .balk.e{background:var(--me2)}.balk.k{background:var(--mk2)}.balk.f{background:var(--mf2)}.balk.e i{background:var(--me)}.balk.k i{background:var(--mk)}.balk.f i{background:var(--mf)}
 .scb{width:58px;min-height:54px;border-radius:14px;background:var(--pane);display:grid;place-items:center;padding:0;flex:none}.scb svg{width:28px;height:28px}
+/* Intervallfasten: Avoki läuft auf der Bahn mit, links ist der Anfang, rechts das Ziel */
+.fas{margin:20px 0 6px}.fas .btn.zwei{background:var(--bg)}.fas .tkk{gap:10px;margin:-4px 0 6px}.fas .tkk .chip,.pane>.chip{background:var(--bg)}
+.tkk h2.gut{display:flex;flex-wrap:wrap;align-items:center;height:1.25em;line-height:1.25;overflow:hidden}
+.faz{margin:0}.faz b{display:block;font:700 1.9rem/1.1 BC,sans-serif;text-wrap:balance}.faz span{display:block;margin-top:2px}
+.fab{--g:2.7rem;position:relative;height:var(--g);margin:12px 0 3px}.fab::before,.fab i{content:'';position:absolute;left:0;top:50%;height:12px;margin-top:-6px;border-radius:6px}.fab::before{right:0;background:var(--hellg2)}.fab i{width:calc(var(--q)*(100% - var(--g)) + var(--g)/2);background:var(--gras)}
+.fab span{position:absolute;top:0;left:calc(var(--q)*(100% - var(--g)))}.fab .avk{width:var(--g);height:var(--g);box-shadow:0 0 0 3px var(--pane)}
+.fal{display:flex;justify-content:space-between;font-size:.86rem;line-height:1.3;color:var(--dim)}
+.fat{margin:12px 0 14px}.fat:last-child{margin-bottom:0}.fkn{flex-wrap:wrap}.faz+.fkn{margin-top:14px}.fkn .btn{flex:1 1 9rem;padding:10px 12px}.flk{display:flex;flex-wrap:wrap;gap:0 22px;margin:6px 0 -8px}
+.fzl{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;margin:14px 0 4px;padding:6px 10px 6px 14px;border-radius:14px;background:var(--hellg);font-weight:500;font-size:.95rem;line-height:1.3}.fzl svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fzt{margin-bottom:10px}.fzt b.fix{width:2rem}.fzt .in{padding:8px 10px;text-align:center}.fmz{display:flex!important;align-items:center;gap:12px;margin:2px 0 8px 44px!important}.fmz span{margin:0!important}.fmz .in{width:8.5rem}#fa-mf{margin:0 0 6px 44px}
+.fwo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.fwo small{display:block;font-size:.8rem;line-height:1.5}.fwo span{display:grid;place-items:center;width:min(100%,2.6rem);aspect-ratio:1;margin:0 auto;border-radius:50%;border:2px solid transparent;font-weight:600;font-size:.95rem}.fwo .soll span{border:2px dashed var(--line)}.fwo .halb span{border-color:var(--gras)}.fwo .ok span{background:var(--gras)}.fwo svg{width:58%;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.fwo .jetzt small{color:var(--rot);font-weight:700}
+.wgz b.gut{color:var(--gruen)}.wgz.fwz{grid-template-columns:minmax(0,1fr) auto 22px}.fwz small{display:block}.gross .fwz b{width:min-content;white-space:normal}.opt.gut{border-color:var(--gras);background:var(--hellg)}.fgl{flex-wrap:wrap}.fgl>label.fe{flex:1 1 8.6rem;margin-bottom:4px}
+/* Zehn Minuten zusammen durchhalten: Der Kreis atmet mit */
+.fbe{display:grid;justify-items:center;gap:4px;padding-top:4px;text-align:center}.fbe p{margin:0}.atm{display:grid;place-items:center;width:min(58vw,34vh,15rem);aspect-ratio:1;border-radius:50%;background:var(--hellg);animation:atm 10s ease-in-out infinite}.atm .avo{width:58%}.fbt{font-weight:600;font-size:1.24rem}.fbe .zahl{font-size:clamp(3.6rem,18vw,5rem)}.fbs{min-height:4.6em;max-width:24em;font-size:1.06rem;text-wrap:balance}
+@keyframes atm{0%,100%{transform:scale(.76)}40%{transform:scale(1)}}
 /* Wochenbahn */
 .bahn{list-style:none;margin:0;padding:0}
 .bahn li{border-bottom:1px solid var(--line)}.bahn li>button,.bahn li>div{display:grid;grid-template-columns:2.8rem minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:66px;padding:9px 0}
@@ -211,5 +226,5 @@ label.fe{display:block;font-weight:500;margin-bottom:14px}label.fe span{display:
 @media(max-height:600px){.fertig.kurz .hop{display:none}.fertig.kurz h1{margin-top:auto;font-size:1.9rem!important}.pl .blase{padding:7px 12px;font-size:.94rem;line-height:1.3}.pl.lauf .mitte>small,.pl.geh .mitte>small{display:none}.pl .kopf{padding:4px 14px}.pl .fbig{min-height:84px}}
 @media(max-width:374px){.wo{display:none}.feld p::first-letter{text-transform:uppercase}}
 /* Ganz kleine Handys: auch „Rücken und Hüfte im Sitzen“ bleibt im Oval */
-@media(max-width:357px){.makros{gap:10px}.feld,.innen .feld{gap:2px}.feld .big{font-size:1.42rem}.gross .feld .big{font-size:1.24rem}.feld p{font-size:.9rem;line-height:1.2}.gross .feld p{font-size:.75rem}.feld .btn,.innen .feld .btn{min-height:42px;margin-top:4px;padding:4px 24px}.wg{display:none}}
+@media(max-width:357px){.fzt .in{padding:8px 4px}.fzt .in::-webkit-calendar-picker-indicator{display:none}.fwz b{width:min-content;white-space:normal!important}.makros{gap:10px}.feld,.innen .feld{gap:2px}.feld .big{font-size:1.42rem}.gross .feld .big{font-size:1.24rem}.feld p{font-size:.9rem;line-height:1.2}.gross .feld p{font-size:.75rem}.feld .btn,.innen .feld .btn{min-height:42px;margin-top:4px;padding:4px 24px}.wg{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

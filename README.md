@@ -24,6 +24,7 @@ Kein Konto, kein Server, keine Werbung, keine Auswertung. Alle Daten liegen im B
 | `scan.js`, `scan/` | Strichcode-Leser, wird erst beim ersten Scan geladen |
 | `supplemente.js` | freiwillige Seite zu Supplementen |
 | `medis.js` | Medikamente mit Uhrzeit, Erinnerung über den Kalender |
+| `fasten.js` | freiwilliges Intervallfasten: Systeme, eigene Zeiten, Begleitung, Erinnerung, Rückblick |
 | `heute.js` | Startseite „Heute“ mit verschiebbaren Bereichen, Wasser und Schritte |
 | `check.js` | Fitness-Check |
 | `mass.js` | Wiegetag, Körpermaße und ihre Verläufe als Kurve |
@@ -46,7 +47,7 @@ Die Ansagen sind Aufnahmen, eine MP3 je Übung, dazu Gruppen für Zeiten, Wieder
 
 ## Fachliche Grundlagen
 
-Avoki ersetzt keine ärztliche Beratung. Angelehnt an: Bewegungsempfehlungen der WHO, Otago-Programm, FIFA 11+, S3-Leitlinie Adipositas, ESPEN-Leitlinie Ernährung im Alter, Tests der CDC (STEADI), Einbeinstand nach Springer 2007, Bauchumfang nach WHO und AOK, GLIM-Kriterien (ungewollter Gewichtsverlust), Formel von Mifflin und St Jeor, Deutsche Gesellschaft für Ernährung, Compendium of Physical Activities. Pause nach Krankheit: AOK, Barmer und Deutsche Herzstiftung. Supplemente: Verbraucherzentrale, BfR, EFSA, IOC-Konsens 2018.
+Avoki ersetzt keine ärztliche Beratung. Angelehnt an: Bewegungsempfehlungen der WHO, Otago-Programm, FIFA 11+, S3-Leitlinie Adipositas, ESPEN-Leitlinie Ernährung im Alter, Tests der CDC (STEADI), Einbeinstand nach Springer 2007, Bauchumfang nach WHO und AOK, GLIM-Kriterien (ungewollter Gewichtsverlust), Formel von Mifflin und St Jeor, Deutsche Gesellschaft für Ernährung, Compendium of Physical Activities. Pause nach Krankheit: AOK, Barmer und Deutsche Herzstiftung. Intervallfasten: Auswertung von 99 Studien (BMJ 2025), Deutsche Gesellschaft für Ernährung, Bundeszentrum für Ernährung. Supplemente: Verbraucherzentrale, BfR, EFSA, IOC-Konsens 2018.
 
 ## Nährwerte
 

@@ -5,6 +5,8 @@ const TGB=(()=>{
 const SN={f:'Frühstück',m:'Mittagessen',a:'Abendessen',s:'Snacks'},SE={...SN,s:'Snack'},RZ=Object.fromEntries(REZ.map(r=>[r.id,r]));
 let tag=null,tabE='tag',woM=null,rezF='alle',einkT=3,TMP={},LC=null,cache={};
 const jung=()=>PLAN.food(S.p).young,an=()=>!!S.p.tb&&S.p.tb!=='nein'&&!jung(),mz=()=>S.p.tb!=='liste',kc=()=>!jung()&&(an()||S.set.kcal),ziel=()=>PLAN.food(S.p,an()?1:0);
+// Ziel und Ideen für einen Tag. An Fastentagen ist beides kleiner
+const zielT=d=>FAST.fuer(d,ziel()),mahl=d=>FAST.mahl(d)||PLAN.meals(S.p,d,S.eat[d]?.sw,an()?1:0);
 const zahl=t=>{const n=parseFloat(String(t??'').replace(/\s/g,'').replace(',','.'));return Number.isFinite(n)&&n>=0?n:null},r1=(x,n=1)=>x==null?null:Math.round(x*10**n)/10**n;
 const uhr=()=>new Date().toTimeString().slice(0,5),diff=(a,b)=>Math.round((new Date(a+'T12:00')-new Date(b+'T12:00'))/864e5);
 const tn=d=>({0:'Heute','-1':'Gestern',1:'Morgen'}[diff(d,today())]||dat(d,{weekday:'long',day:'numeric',month:'short'}));
@@ -16,7 +18,7 @@ const blatt=(st,f)=>{const g=()=>f(st);g.st=st;return g},auf=(st,f)=>sheet(blatt
 const fak=(u,x)=>x[0]*x[2]/(u==='p'?1:100),wert=e=>e.v.map(q=>q==null?null:q*fak(e.u,e.x));
 const summe=L=>L.reduce((s,e)=>{wert(e).forEach((q,i)=>s[i]+=q||0);return s},[0,0,0,0,0,0,0,0]);
 const eint=d=>S.tb[d]?.e||[],tagS=d=>S.tb[d]?.s||(eint(d).length?summe(eint(d)):null);
-const sport=d=>HEUTE.trk(d)+HEUTE.kcal(d),zT=d=>d>=today()||!S.tb[d]?.z?ziel().kcal:S.tb[d].z;
+const sport=d=>HEUTE.trk(d)+HEUTE.kcal(d),zT=d=>d>=today()||!S.tb[d]?.z?zielT(d).kcal:S.tb[d].z;
 const gerV=g=>summe(g.z).map((q,i)=>i>5&&g.z.some(z=>z.v[i]==null)?null:r1(q/(g.p||1),i>6?2:1));
 const prod=p=>p.pt?p:{...p,pt:[...(p.po?[['Portion',p.po]]:[]),...(p.pk?[['Packung',p.pk]]:[])]};
 // Große Liste mit fast allen Lebensmitteln (naehrwerte.js): wird erst geladen, wenn jemand sucht
@@ -38,9 +40,9 @@ const vor=f=>{const e=letzt().get(f.id);if(e&&e.u===f.u)return[...e.x];const p=f
  if(p&&p[0]==='Packung'&&p[1]>(f.u==='ml'?500:60))return[f.u==='ml'?250:100,f.u,1];
  return p?[1,p[0],p[1]]:f.u==='p'?[1,'Portion',1]:[100,f.u,1]};
 const merk=f=>{if(!f.id||S.prod[f.id])return;if(TMP[f.id])S.prod[f.id]=TMP[f.id];else if(f.id[0]==='b')S.prod[f.id]={id:f.id,n:f.n,u:f.u,pt:f.pt,v:f.v}};
-function dazu(f,x,d,m){merk(f);const e={i:Date.now().toString(36)+Math.random().toString(36).slice(2,5),m,q:f.id||undefined,n:f.n,b:f.b||undefined,u:f.u,x:[...x],v:[...f.v],t:d===today()?uhr():undefined},T=S.tb[d]=S.tb[d]?.e?S.tb[d]:{e:[]};T.e.push(e);if(!T.z||d===today())T.z=ziel().kcal;LC=null;save();return e}
+function dazu(f,x,d,m){merk(f);const e={i:Date.now().toString(36)+Math.random().toString(36).slice(2,5),m,q:f.id||undefined,n:f.n,b:f.b||undefined,u:f.u,x:[...x],v:[...f.v],t:d===today()?uhr():undefined},T=S.tb[d]=S.tb[d]?.e?S.tb[d]:{e:[]};T.e.push(e);if(!T.z||d===today())T.z=zielT(d).kcal;LC=null;save();return e}
 const weg=(d,i)=>{const T=S.tb[d],k=T?.e.findIndex(e=>e.i===i);if(!(k>=0))return;const[e]=T.e.splice(k,1);if(!T.e.length)delete S.tb[d];LC=null;save();return[e,k]};
-const zurueck=(d,e,k)=>{const T=S.tb[d]=S.tb[d]?.e?S.tb[d]:{e:[],z:ziel().kcal};T.e.splice(k??T.e.length,0,e);LC=null;save()};
+const zurueck=(d,e,k)=>{const T=S.tb[d]=S.tb[d]?.e?S.tb[d]:{e:[],z:zielT(d).kcal};T.e.splice(k??T.e.length,0,e);LC=null;save()};
 const frisch=()=>{if(ovs.length)paint();else{const y=scrollY;render();scrollTo(0,y)}};
 // Sehr alte Tage nur noch als Summe behalten, damit der Speicher nie voll wird
 function sparen(g=400){const a=addD(today(),-g);let n=0;for(const d in S.tb)if(d<a&&S.tb[d].e){S.tb[d]={z:S.tb[d].z,s:summe(S.tb[d].e).map(x=>Math.round(x))};n++}return n}
@@ -57,7 +59,7 @@ const makros=(s,F)=>`<div class="makros">${[['Eiweiß',s[1],F.e,'e'],['Kohlenh.'
 const leerS=[0,0,0,0,0,0,0,0];
 // Karte mit dem Tageskreis (Startseite)
 function karte(d=today()){
- const F=ziel(),s=tagS(d)||leerS,sp=sport(d),z=zT(d),g=Math.round(s[0]),r=z+sp-g,p=g/(z+sp),B='M43.4 156.600A80 80 0 1 1 156.600 156.600';
+ const F=zielT(d),s=tagS(d)||leerS,sp=sport(d),z=zT(d),g=Math.round(s[0]),r=z+sp-g,p=g/(z+sp),B='M43.4 156.600A80 80 0 1 1 156.600 156.600';
  return`<section class="pane tagk" aria-label="Dein Essen heute"><div class="tkk"><h2>Dein Tag</h2><button class="lk" data-a="ziel">Details</button></div>
  <div class="ring"><div><b>${num(g,0)}</b><small>gegessen</small><b>${Math.round(p*100)} %</b><small>erreicht</small></div>
  <button class="rm" data-a="tbauf" aria-label="${r>=0?`${num(r,0)} Kilokalorien übrig`:`${num(-r,0)} Kilokalorien über dem Ziel`}. Tagebuch öffnen"><svg viewBox="0 0 200 176" aria-hidden="true">${kreis(p,16,80,B,r<-z*.1)}</svg><span><b>${num(Math.abs(r),0)}</b><small>${r>=0?'kcal übrig':'kcal darüber'}</small></span></button>
@@ -72,23 +74,24 @@ function vEssen(){
  return head('Essen')+`<div class="w"><div class="seg" style="grid-template-columns:repeat(${T.length},1fr)" role="group" aria-label="Ansicht">${T.map(x=>`<button data-a="esst" data-v="${x[0]}" aria-pressed="${tabE===x[0]}">${x[1]}</button>`).join('')}</div>${tabE==='rez'?vRezepte():tabE==='wo'?vWoche():an()?vTagebuch():vIdeen()}</div>`}
 const tagnav=(D,min)=>{const n=diff(D,today());return`<div class="tagw"><button class="ib" data-a="td" data-v="${addD(D,-1)}" ${n>min?'':'disabled'} aria-label="Tag zurück">${ic('zur')}</button>${n?`<button class="tagm" data-a="td" data-v="${today()}"><h3>${tn(D)}</h3><small>Zurück zu heute</small></button>`:`<h3>${tn(D)}</h3>`}<button class="ib" data-a="td" data-v="${addD(D,1)}" ${n<6?'':'disabled'} aria-label="Tag vor">${ic('vor')}</button></div>`};
 const idee=(s,D,m)=>m?`<button class="idee" data-a="rez" data-v="${s}|${D}"><small><i>Idee: ${m.r.n}</i><span>, ${m.v.k} kcal</span></small>${ic('vor')}</button>`:'';
+const fasK=()=>FAST.darf()?`<button data-a="fast"><b>Intervallfasten</b>${ic('vor')}</button>`:'';
 function vTagebuch(){
- const D=tag||today(),n=diff(D,today()),E=eint(D),F=ziel(),s=tagS(D)||leerS,sp=sport(D),z=zT(D),r=z+sp-Math.round(s[0]),M=n>=0?PLAN.meals(S.p,D,S.eat[D]?.sw,1):{},L=S.log.filter(l=>l.d===D),alt=S.tb[D]?.s,B=E.some(e=>BILD.da(e.q));
+ const D=tag||today(),n=diff(D,today()),E=eint(D),F=zielT(D),s=tagS(D)||leerS,sp=sport(D),z=zT(D),r=z+sp-Math.round(s[0]),M=n>=0?mahl(D):{},L=S.log.filter(l=>l.d===D),alt=S.tb[D]?.s,B=E.some(e=>BILD.da(e.q));
  const rech=`<div class="rech" role="group" aria-label="Kalorien an diesem Tag"><div><b>${num(s[0],0)}</b><small>gegessen</small></div><div><b>${num(sp,0)}</b><small>verbrannt</small></div><div class="erg${r<-z*.1?' zuv':''}"><b>${num(Math.abs(r),0)}</b><small>${r>=0?'übrig von':'über'} ${num(z,0)}</small></div></div>`;
  const block=(t,l,v,x,k)=>`<section class="mz"><div class="mzk"><h3>${t}</h3>${l.length?kz(summe(l)[0]):'<span></span>'}${plus('add',v,`${t}: Essen eintragen`)}</div>${l.map(e=>zeile(e,D,B)).join('')}${l.length?'':k||''}</section>`;
  const liste=alt?'<p class="dim">Für diesen Tag ist nur noch die Summe gespeichert.</p>':mz()?Object.keys(SN).map(k=>block(SN[k],E.filter(e=>e.m===k),k+'|'+D,0,idee(k,D,M[k]))).join(''):block(n===0?'Heute gegessen':'Gegessen',E,jetztM()+'|'+D,0,'<p class="dim nach">Noch nichts eingetragen.</p>');
- return`${tagnav(D,-400)}${streifen(D)}
+ return`${tagnav(D,-400)}${streifen(D)}${FAST.zeile(D)}
  ${rech}${makros(s,F)}
  <div class="row tasten"><button class="btn gr" data-a="scan">${ic('scan')}Scannen</button><button class="btn zwei" data-a="add" data-v="${jetztM()}|${D}">${ic('lupe')}Suchen</button></div>
  ${n<0&&!E.length&&!alt?'<p class="dim nach">Vergessen? Du kannst jederzeit nachtragen.</p>':''}
  ${liste}
  <section class="mz"><div class="mzk"><h3>Bewegung</h3>${sp?kz(sp):'<span></span>'}${n>0?'<span></span>':plus('bew',D,'Bewegung eintragen')}</div>${L.map(l=>`<button class="ez" data-a="logd" data-v="${l.t}"><span><b>${esc(l.title)}</b><small>${l.min} Min.${l.km?', '+num(l.km,2)+' km':''}</small></span>${kz(PLAN.burn(l,S.p.kg))}${ic('vor')}</button>`).join('')}${n>0?'':HEUTE.hat(D)?`<button class="ez" data-a="schr" data-v="${D}"><span><b>Schritte</b><small>${S.schritt[D]?num(S.schritt[D],0):'kcal selbst eingetragen'}</small></span>${kz(HEUTE.kcal(D))}${ic('vor')}</button>`:`<button class="idee" data-a="schr" data-v="${D}"><small><i>Schritte von deiner Uhr eintragen</i></small>${ic('vor')}</button>`}</section>
- <div class="mehr">${mz()||n<0?'':`<details><summary><b>Ideen für ${n?'diesen Tag':'heute'}</b>${ic('vor')}</summary>${Object.keys(SN).map(k=>idee(k,D,M[k])).join('')}</details>`}<button data-a="ziel"><b>Tagesziel und Makros</b>${ic('vor')}</button><button data-a="eink"><b>Einkaufsliste</b>${ic('vor')}</button><button data-a="sup"><b>Supplemente: Was bringt etwas?</b>${ic('vor')}</button></div>
+ <div class="mehr">${mz()||n<0?'':`<details><summary><b>Ideen für ${n?'diesen Tag':'heute'}</b>${ic('vor')}</summary>${Object.keys(SN).map(k=>idee(k,D,M[k])).join('')}</details>`}<button data-a="ziel"><b>Tagesziel und Makros</b>${ic('vor')}</button>${fasK()}<button data-a="eink"><b>Einkaufsliste</b>${ic('vor')}</button><button data-a="sup"><b>Supplemente: Was bringt etwas?</b>${ic('vor')}</button></div>
  <p class="dim" style="margin:22px 0 8px">Ansicht</p><div class="chips">${[['mz','Nach Mahlzeiten'],['liste','Einfach als Liste']].map(q=>`<button class="chip" data-a="tbart" data-v="${q[0]}" aria-pressed="${S.p.tb===q[0]}">${q[1]}</button>`).join('')}</div>`}
 function vIdeen(){
- const D=tag&&tag>=today()?tag:today(),M=PLAN.meals(S.p,D,S.eat[D]?.sw),F=ziel();
- return`${tagnav(D,0)}${Object.keys(SN).map(s=>{const m=M[s];return m?`<div class="essz"><button data-a="rez" data-v="${s}|${D}"><small>${SE[s]}</small><b>${m.r.n}</b><small>${m.r.m} Min., ${kc()?m.v.k+' kcal, ':''}${m.v.e} g Eiweiß</small></button><span></span><button class="ib" data-a="wahl" data-v="${s}|${D}" aria-label="${SE[s]} tauschen">${ic('tausch')}</button></div>`:`<div class="essz"><div><small>${SE[s]}</small><br>Dafür fehlt ein Rezept, das zu deinen Angaben passt.</div></div>`}).join('')}
- <div class="mehr"><button data-a="eink"><b>Einkaufsliste</b>${ic('vor')}</button><button data-a="ziel"><b>${F.young?'Mein Tagesziel':'Tagesziel und Makros'}</b>${ic('vor')}</button><button data-a="sup"><b>Supplemente: Was bringt etwas?</b>${ic('vor')}</button></div>
+ const D=tag&&tag>=today()?tag:today(),M=mahl(D),F=ziel(),fa=FAST.mahl(D);
+ return`${tagnav(D,0)}${FAST.zeile(D)}${Object.keys(SN).filter(s=>!fa||M[s]).map(s=>{const m=M[s];return m?`<div class="essz"><button data-a="rez" data-v="${s}|${D}"><small>${FAST.mzT(s,D,SE[s])}</small><b>${m.r.n}</b><small>${m.r.m} Min., ${kc()?m.v.k+' kcal, ':''}${m.v.e} g Eiweiß</small></button><span></span><button class="ib" data-a="wahl" data-v="${s}|${D}" aria-label="${SE[s]} tauschen">${ic('tausch')}</button></div>`:`<div class="essz"><div><small>${SE[s]}</small><br>Dafür fehlt ein Rezept, das zu deinen Angaben passt.</div></div>`}).join('')}
+ <div class="mehr"><button data-a="eink"><b>Einkaufsliste</b>${ic('vor')}</button><button data-a="ziel"><b>${F.young?'Mein Tagesziel':'Tagesziel und Makros'}</b>${ic('vor')}</button>${fasK()}<button data-a="sup"><b>Supplemente: Was bringt etwas?</b>${ic('vor')}</button></div>
  ${F.young?`<p class="dim" style="margin-top:20px">${S.p.preg?'Kalorien zählen gibt es in der Schwangerschaft und Stillzeit nicht. Dein Körper braucht jetzt genug von allem.':'Kalorien zählen gibt es hier erst ab 18. Du wächst noch und brauchst genug von allem.'}</p>`:`<div style="height:14px"></div>${AVO.sagt('koch','<p><b>Willst du mitschreiben, was du isst?</b> Mit Strichcode-Scanner und Suche. Du kannst es jederzeit wieder ausschalten.</p><button class="lk" data-a="tbart" data-v="mz">Tagebuch einschalten</button>')}`}`}
 function vWoche(){
  const m=woM||PLAN.monday(),t=today(),F=ziel(),T=Array.from({length:7},(_,i)=>{const d=addD(m,i),s=tagS(d);return{d,s,z:zT(d)+sport(d)}}),V=T.filter(x=>x.s),mx=Math.max(F.kcal*1.15,...T.map(x=>Math.max(x.s?x.s[0]*1.08:0,x.s?x.z:0))),zi=V.length?V.reduce((a,x)=>a+x.z,0)/V.length:F.kcal,mi=i=>V.reduce((a,x)=>a+x.s[i],0)/(V.length||1),k=mi(0),df=Math.round((k-zi)/10)*10;
@@ -227,7 +230,7 @@ function vZiel(){
  return['Mein Tagesziel',`<div class="werte" style="margin:4px 0 18px"><div><b>${num(F.kcal,0)}</b>kcal</div><div><b>${F.e} g</b>Eiweiß</div><div><b>${F.c} g</b>Kohlenh.</div><div><b>${F.f} g</b>Fett</div></div>
  <h2>So ist es gerechnet</h2><table><tr><td>Grundumsatz<br><small>so viel braucht dein Körper in Ruhe</small></td><td><b>${num(F.bmr,0)}</b></td></tr><tr><td>Mit deinem Alltag${an()?'':' und Training'}<br><small>${['meist sitzend','gemischt','körperlich'][p.job??0]}</small></td><td><b>${num(Z,0)}</b></td></tr><tr><td>Dein Ziel: ${a}</td><td><b>${F.auto-Z>0?'+':F.auto<Z?'−':''}${num(Math.abs(F.auto-Z),0)}</b></td></tr>${p.eig?`<tr><td>Von dir festgelegt</td><td><b>${num(F.kcal,0)}</b></td></tr>`:''}</table>
  ${F.kein==='alt'?'<div class="info g"><p>Ab 65 rechnen wir nur mit einem Minus, wenn der BMI über 30 liegt. Beim Abnehmen gehen sonst schnell Muskeln verloren, und die brauchst du. Bewegung und genug Eiweiß bringen dir mehr.</p></div>':F.kein?'<div class="info g"><p>Dein Gewicht ist schon niedrig. Deshalb rechnen wir ohne Minus.</p></div>':''}${F.cut&&F.alt?'<div class="info"><p>Sprich das Abnehmen bitte mit deiner Ärztin oder deinem Arzt ab. Mit über 65 ist es wichtig, dabei Muskeln zu behalten.</p></div>':''}
- ${an()?'<p class="dim" style="margin-top:14px">Sport zählt dazu, sobald du ihn gemacht hast. Wir rechnen ihn vorsichtig, damit du dich nicht verschätzt.</p>':''}
+ ${an()?'<p class="dim" style="margin-top:14px">Sport zählt dazu, sobald du ihn gemacht hast. Wir rechnen ihn vorsichtig, damit du dich nicht verschätzt.</p>':''}${FAST.zielT()?`<div class="info g"><p>${FAST.zielT()}</p></div>`:''}
  ${s?`<h2>Heute gegessen</h2>${tabelle({v:s,u:'p'},[1,'Heute',1]).replace('1 Heute','heute')}<p class="dim" style="margin-top:10px">Zucker, Salz und gesättigte Fettsäuren sind nur so genau wie die Angaben der Produkte.</p>`:''}
  <h2>Dein BMI: ${num(B.b)}</h2><p>${B.t?`Das liegt ${B.t}${B.b>=18.5&&B.b<25?'':' (18,5 bis 24,9)'}. `:''}${p.age>=65?'Im Alter darf er ruhig etwas höher sein. ':''}Der BMI kennt nur Größe und Gewicht. Muskeln sieht er nicht.</p>
  <h2>Eigenes Ziel festlegen</h2><p class="dim">Zum Beispiel, wenn du eine Vorgabe von deiner Ernährungsberatung hast.</p><div class="row"><input class="in" id="z-k" inputmode="numeric" maxlength="4" aria-label="Eigenes Ziel in kcal" placeholder="kcal pro Tag" value="${p.eig||''}"><button class="btn fix" style="width:auto" data-a="zok">Übernehmen</button></div><p class="fehler" id="z-f" role="alert"></p>${p.eig?'<button class="lk" data-a="zauto">Zurück zum berechneten Ziel</button>':''}
@@ -236,7 +239,7 @@ function vZiel(){
 
 // ---------- Rezepte und Einkauf
 const meng=(z,g)=>{const F=/milch$/.test(z)?'ml':'g';if(z==='ei'){const n=Math.max(1,Math.round(g/60));return n+(n>1?' Eier':' Ei')}if(z==='oel'){const t=Math.max(.5,Math.round(g/4.5*2)/2);return num(t)+' TL'}return(g>=1000?num(g/1000,1)+(F==='g'?' kg':' l'):(g<20?Math.round(g):Math.round(g/5)*5)+' '+F)};
-const vRez=(slot,x)=>()=>{let r,f=1;const frei=slot==='x';if(frei)r=RZ[x];else{const m=PLAN.meals(S.p,x,S.eat[x]?.sw,an()?1:0)[slot];r=m.r;f=m.f}
+const vRez=(slot,x)=>()=>{let r,f=1;const frei=slot==='x';if(frei)r=RZ[x];else{const m=mahl(x)[slot]||PLAN.meals(S.p,x,S.eat[x]?.sw,an()?1:0)[slot];r=m.r;f=m.f}
  const v=PLAN.calc(r,f),al=[['g','Gluten'],['d','Milch'],['n','Nüsse'],['e','Ei'],['s','Soja'],['f','Fisch']].filter(a=>v.tags.includes(a[0])).map(a=>a[1]);
  const plan=r.t==='h'?`<p style="margin:0 0 8px;font-weight:500;text-align:center">Heute einplanen als</p><div class="row"><button class="btn zwei" data-a="einplan" data-v="m|${r.id}">Mittagessen</button><button class="btn zwei" data-a="einplan" data-v="a|${r.id}">Abendessen</button></div>`:`<button class="btn zwei" data-a="einplan" data-v="${r.t}|${r.id}">Heute einplanen</button>`;
  return[r.n,`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><p class="dim" style="margin:0">${r.m} Minuten, 1 Portion</p><button class="chip herz" data-a="fav" data-v="${r.id}" aria-pressed="${!!S.fav[r.id]}">${ic('herz')}${S.fav[r.id]?'Gespeichert':'Speichern'}</button></div>
@@ -246,8 +249,8 @@ const vRez=(slot,x)=>()=>{let r,f=1;const frei=slot==='x';if(frei)r=RZ[x];else{c
  <p class="dim" style="margin:16px 0 0">${al.length?`Enthält ${al.join(', ')}. `:''}Nährwerte sind geschätzt. Bei Allergien immer die Packung prüfen.</p>${!frei?`<p style="margin:14px 0 0"><button class="lk" data-a="wahl" data-v="${slot}|${x}">Anderes Gericht vorschlagen</button></p>`:''}
  <div class="fuss">${an()?`<button class="btn gr" data-a="rezein" data-v="${r.id}|${frei?'':slot}|${frei?'':x}|${f}">Eintragen</button>${frei?`<p style="text-align:center;margin:4px 0 0"><button class="lk" data-a="planen" data-v="${r.id}">Für heute einplanen</button></p>`:''}`:frei?plan:`<button class="btn zwei" data-a="zu">Fertig</button>`}</div>`]};
 const vPlanen=id=>()=>{const r=RZ[id];return['Heute einplanen',`<p>${r.n} steht dann als Idee bei der Mahlzeit und kommt auf die Einkaufsliste.</p>${Object.entries(SE).filter(([k])=>r.t==='h'?'ma'.includes(k):k===r.t).map(([k,t])=>`<button class="btn zwei" style="margin-top:10px" data-a="einplan" data-v="${k}|${id}">${t}</button>`).join('')}`]};
-const vWahl=(slot,d)=>()=>{const t=slot==='m'||slot==='a'?'h':slot,L=REZ.filter(r=>r.t===t&&PLAN.fits(r,S.p)),A=L.filter(r=>S.fav[r.id]),B=L.filter(r=>!S.fav[r.id]),z=r=>rz(r,'nimm',`${slot}|${d}|${r.id}`);return[SE[slot]+' wählen',(A.length?`<h2 style="margin-top:8px">Deine Favoriten</h2>${A.map(z).join('')}<h2>Weitere Rezepte</h2>`:'')+B.map(z).join('')+'<div style="height:30px"></div>']};
-const vEink=()=>{const T={};for(let i=0;i<einkT;i++){const d=addD(today(),i),M=PLAN.meals(S.p,d,S.eat[d]?.sw,an()?1:0);for(const s in M)if(M[s])for(const z in M[s].r.z)T[z]=(T[z]||0)+M[s].r.z[z]*M[s].f}
+const vWahl=(slot,d)=>()=>{const t=slot==='m'||slot==='a'?'h':slot,L=FAST.mahl(d)?FAST.leicht().map(x=>x.r):REZ.filter(r=>r.t===t&&PLAN.fits(r,S.p)),A=L.filter(r=>S.fav[r.id]),B=L.filter(r=>!S.fav[r.id]),z=r=>rz(r,'nimm',`${slot}|${d}|${r.id}`);return[SE[slot]+' wählen',(A.length?`<h2 style="margin-top:8px">Deine Favoriten</h2>${A.map(z).join('')}<h2>Weitere Rezepte</h2>`:'')+B.map(z).join('')+'<div style="height:30px"></div>']};
+const vEink=()=>{const T={};for(let i=0;i<einkT;i++){const d=addD(today(),i),M=mahl(d);for(const s in M)if(M[s])for(const z in M[s].r.z)T[z]=(T[z]||0)+M[s].r.z[z]*M[s].f}
  const G=[['Obst und Gemüse',['beeren','banane','apfel','brok','papr','tomate','spinat','gurke','karotte','zwiebel','zucchini','salat','avo','kart','suess']],['Kühlregal',['milch','hafermilch','skyr','quark','joghurt','sojajog','huetten','feta','mozza','ei','huhn','rind','pute','lachs','tofu','raucht','hummus']],['Vorrat',Object.keys(ZUT)]],seen=new Set();
  return['Einkaufsliste',`<p class="dim">Für die vorgeschlagenen Gerichte.</p><div class="chips" style="margin-bottom:8px">${[1,3,7].map(n=>`<button class="chip" data-a="einkt" data-v="${n}" aria-pressed="${einkT===n}">${n===1?'Heute':n+' Tage'}</button>`).join('')}</div>${G.map(g=>{const L=g[1].filter(z=>T[z]&&!seen.has(z));L.forEach(z=>seen.add(z));return L.length?`<h2>${g[0]}</h2>${L.map(z=>`<button class="hak ${S.shop[z]?'an':''}" data-a="kauf" data-v="${z}" aria-pressed="${!!S.shop[z]}">${HK}<span style="flex:1">${ZUT[z][0]}</span><span class="dim">${meng(z,T[z])}</span></button>`).join('')}`:''}).join('')}<div class="fuss row"><button class="btn zwei" data-a="einkneu">Haken löschen</button><button class="btn" data-a="einkteil">Teilen</button></div>`,T]};
 // ---------- Andere Bewegung
@@ -321,4 +324,4 @@ function tippt(e){const i=e.target.id,st=hier(),v=e.target.value;
  if(i==='menge'&&st){const n=zahl(v);if(n!=null){st.x[0]=n;gramm(st,n);neuW(st)}return true}
  if(i==='g-n'||i==='g-s'){const g=S.ger[st?.gid];if(g){g[i==='g-n'?'n':'s']=v;save()}return true}}
 const enter=e=>{const i=e.target.id;if(i==='lsuch'){e.target.blur();online(hier());return true}if(i==='menge'){e.target.blur();return true}};
-return{A,merk,lies,SN,an,mz,kc,ziel,karte,vEssen,tagS,sport,tippt,enter,sparen,schlank,leeren,nahr,codeDa,vonOff,finde,norm,wert,mg,komisch,pruef,sieh(v){tag=v},get tag(){return tag},reset(){LC=null;tag=null}}})();
+return{A,merk,lies,SN,an,mz,kc,ziel,mahl,karte,vEssen,tagS,sport,tippt,enter,sparen,schlank,leeren,nahr,codeDa,vonOff,finde,norm,wert,mg,komisch,pruef,sieh(v){tag=v},get tag(){return tag},reset(){LC=null;tag=null}}})();

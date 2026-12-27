@@ -8,6 +8,8 @@ const gk=()=>GL[S.set.glas]?+S.set.glas:250,ml=k=>k===330?1000/3:k,soll=k=>Math.
 function wasser(){
  const k=gk(),g=ml(k),F=PLAN.food(S.p),L=(S.water[today()]||0)*250,v=L/g,n=soll(k),da=Math.max(n,Math.ceil(v-.02)+(v>=n-.02&&L<3500?1:0));
  return`<div class="hz">${hG('Wasser',v>=n-.02)}<button class="chip" data-a="glasw" aria-label="Größe ändern, gerade ${GL[k]}">${fl(k)?'Flasche':'Glas'}: ${num(k/1000,2)} l</button></div><div class="glas g${k}" role="group" aria-label="Wasser">${Array.from({length:da},(_,i)=>{const f=Math.max(0,Math.min(1,v-i)),an=f>.98;return`<button class="${an?'an':''}" ${f>.02&&!an?`style="background-size:100% ${Math.round(f*82)}%"`:''} data-a="glas" data-v="${i+1}" aria-label="${fl(k)?'Flasche':'Glas'} ${i+1}" aria-pressed="${an}"></button>`}).join('')}</div><p class="dim" style="margin-top:10px">${num(L/1000,2)} von ${num(F.water,2)} Litern. Dein Ziel ${n===1?'ist':'sind'} ${gn(n,k)} am Tag, beim Sport und bei Hitze gern mehr.</p>`}
+// Ein Glas mehr, zum Beispiel gegen den Hunger beim Fasten
+const trink=()=>{const t=today();S.water[t]=Math.round(((S.water[t]||0)+ml(gk())/250)*1000)/1000;save()};
 const vGlas=()=>dlg('Woraus trinkst du?',`<p style="margin:0">Ich rechne dir aus, wie viele es am Tag sind.</p><div>${Object.entries(GL).map(([k,t])=>`<button class="opt" data-a="glasg" data-v="${k}" aria-pressed="${gk()===+k}"><span><b>${t}</b><small>${gn(soll(+k),+k)} am Tag</small></span></button>`).join('')}</div><button class="btn zwei" data-a="dzu">Fertig</button>`);
 
 // ---------- Schritte von der Uhr, von Hand eingetragen. S.schritt = {Tag: Anzahl}, S.schk = {Tag: eigene kcal}. Ohne eigene kcal wird gerechnet
@@ -33,6 +35,7 @@ const tipp=()=>{const L=tipps();return`<div class="tipz">${AVO.kopf()}<p><b>Mein
 const B={
  tr:{n:'Training',s:'Deine Einheit für heute'},
  med:{n:'Medikamente',s:'Mit Uhrzeit zum Abhaken',da:()=>S.med.length,a:'med',z:()=>MEDI.karte()},
+ fas:{n:'Intervallfasten',s:'Avoki hält mit dir durch',da:()=>FAST.da(),a:'fast',z:()=>FAST.karte()},
  wie:{n:'Wiegetag',get s(){const t=MASS.tag();return t==null?'Einmal pro Woche':'Jeden '+TAG[t]},da:()=>MASS.da(),get a(){return MASS.tag()==null?'wgtag':''},z:()=>MASS.karte()},
  tag:{n:'Dein Tag',s:'Kalorien und Makros',da:()=>TGB.an(),a:'tagan',z:()=>TGB.karte()},
  sup:{n:'Supplemente',s:'Zum Abhaken',da:()=>S.sup.length,a:'sup',z:()=>SUPS.karte()},
@@ -40,7 +43,7 @@ const B={
  sch:{n:'Schritte',s:'Von deiner Uhr',z:schritte},
  auf:{n:'Kleine Aufgabe',s:'Jeden Tag eine andere',da:()=>!HILFE.ruht(),z:neue},
  tip:{n:'Mein Tipp',s:'Kurz und nützlich',z:tipp}};
-const STD=Object.keys(B),weg=k=>(S.set.aus||[]).includes(k),geht=k=>B[k]&&(k!=='tag'||!PLAN.food(S.p).young);
+const STD=Object.keys(B),weg=k=>(S.set.aus||[]).includes(k),geht=k=>B[k]&&(k!=='tag'||!PLAN.food(S.p).young)&&(k!=='fas'||FAST.darf());
 // Eigene Reihenfolge. Was später neu dazukommt, steht hinter seinem üblichen Vorgänger
 function ord(){const o=(S.set.ord||[]).filter(geht);STD.forEach((k,i)=>{if(o.includes(k)||!geht(k))return;const v=STD.slice(0,i).reverse().find(x=>o.includes(x));o.splice(v?o.indexOf(v)+1:0,0,k)});return o}
 const zeigt=()=>ord().filter(k=>!weg(k)&&(!B[k].da||B[k].da()));
@@ -85,4 +88,4 @@ const A={
  tagan:()=>dlg('Willst du mitschreiben, was du isst?','<p style="margin:0">Mit Strichcode-Scanner und Suche. Dann siehst du hier, wie viele Kalorien noch übrig sind. Du kannst es jederzeit wieder ausschalten.</p><button class="btn gr" data-a="tagja" data-v="mz">Ja, nach Mahlzeiten</button><button class="btn gr" data-a="tagja" data-v="liste">Ja, als einfache Liste</button><button class="btn zwei" data-a="dzu">Nein, danke</button>'),tagja(v){undlg();TGB.A.tbart(v)},
  anp:()=>sheet(vAnp),anph:k=>schieb(k,-1),anpr:k=>schieb(k,1),anpneu(){delete S.set.ord;S.set.aus=[];save();paint();toast('Alles wieder wie am Anfang')},
  anpein(k){const a=S.set.aus||[];S.set.aus=a.includes(k)?a.filter(x=>x!==k):[...a,k];save();paint()}};
-return{A,sicht,kcal,trk,zaehl,hat,ord,zeigt,soll}})();
+return{A,sicht,kcal,trk,zaehl,hat,ord,zeigt,soll,trink}})();
