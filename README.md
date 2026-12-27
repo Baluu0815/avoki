@@ -58,5 +58,5 @@ Quelle: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 
 
 - Schrift Barlow: SIL Open Font License 1.1, siehe `fonts/OFL.txt`
 - `barcode-detector` und `zxing-wasm`: siehe `scan/LICENSES.txt`
-- Avokis Stimme ist künstlich erzeugt, mit [Supertonic 3](https://github.com/supertone-inc/supertonic) (Programm: MIT, Modell: OpenRAIL-M). Das Modell selbst ist nicht enthalten
+- Avokis Stimme ist künstlich erzeugt, mit [vidIQ](https://vidiq.com) (Stimme „Lea“). Die Aufnahmen in `stimme/` sind nur für Avoki gemacht
 - Markenprodukte kommen beim Suchen und Scannen live von [Open Food Facts](https://world.openfoodfacts.org) (Open Database License)

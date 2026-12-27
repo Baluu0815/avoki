@@ -10,7 +10,13 @@ const an=()=>{if(!AC)return null;try{ac=ac||new AC();if(ac.state!=='running')ac.
 const reihe=(a,b,f)=>Object.fromEntries(Array.from({length:b-a+1},(_,i)=>f(a+i)));
 const minT=s=>{const m=Math.floor(s/60),r=s%60;return`${m} ${m===1?'Minute':'Minuten'}${r?` und ${r} Sekunden`:''}.`};
 const G={
- a:()=>({bereit:'Mach dich bereit.',p0:'Pause.',p1:'Gut gemacht. Kurze Pause.',p2:'Super. Atme kurz durch.',halb:'Die Hälfte ist geschafft. Weiter so!',fertig:'Geschafft! Ich bin stolz auf dich.',probe:'Hallo, ich bin Avoki. Ich begleite dich durch dein Training.',...Object.fromEntries(HT.map((t,i)=>['h'+i,t]))}),
+ // b: Begrüßung, p: Pause, e: Endspurt, halb: Halbzeit beim Laufen, f: fertig
+ a:()=>({b0:'Schön, dass du da bist! Mach dich bereit.',b1:'Hallo! Ich freue mich auf dein Training. Mach dich bereit.',b2:'Los geht es, wir schaffen das zusammen!',
+  p0:'Kurze Pause.',p1:'Gut gemacht! Kurze Pause.',p2:'Super! Atme kurz durch.',p3:'Stark! Lass kurz locker.',p4:'Toll, wie du dranbleibst! Kurze Pause.',
+  e0:'Gleich geschafft, bleib dran!',e1:'Noch zehn Sekunden, du schaffst das!',e2:'Du machst das großartig, halte noch kurz durch!',
+  halb0:'Die Hälfte ist geschafft. Weiter so!',halb1:'Schon die Hälfte! Du machst das richtig gut!',
+  f0:'Geschafft! Ich bin stolz auf dich!',f1:'Juhu, geschafft! Das hast du großartig gemacht!',f2:'Geschafft! Heute hast du dir richtig etwas Gutes getan!',
+  probe:'Hallo, ich bin Avoki! Ich freue mich auf das Training mit dir!',...Object.fromEntries(HT.map((t,i)=>['h'+i,t]))}),
  w:()=>({...reihe(3,20,n=>[n,n+' Wiederholungen.']),...reihe(3,20,n=>['s'+n,n+' Wiederholungen je Seite.'])}),
  s:()=>reihe(10,59,n=>[n,n+' Sekunden.']),
  m:()=>({...reihe(6,29,n=>[n*10,minT(n*10)]),...reihe(5,60,n=>[n*60,minT(n*60)])}),
@@ -64,4 +70,4 @@ if(typeof document!=='undefined')document.addEventListener('visibilitychange',()
 // Beim Öffnen: Aufnahmen wegräumen, die es nicht mehr gibt
 const start=async()=>{try{if(typeof caches==='undefined'||!await caches.has(LAGER))return;const c=await caches.open(LAGER),da=new Set(Object.keys(STZ).filter(d=>d!=='v').map(adr));for(const r of await c.keys())if(!da.has(r.url))await c.delete(r)}catch{}};
 const A={stimme(v){S.set.stimme=v;save();paint();sag([['a','probe']])}};
-return{kann,an,sag,vorlesen,still,bald,vorab,dateien,dauer,lang,start,A,get ac(){return ac},alle:()=>Object.fromEntries([...Object.keys(G),...Object.keys(UEB),...Object.keys(CHECK.T).map(k=>'k_'+k),...REZ.map(r=>'r_'+r.id)].map(d=>{const L=Object.entries(teile(d));return[d,[summe(L.map(x=>x[1]).join('|')),L]]}))}})();
+return{kann,an,sag,vorlesen,still,bald,vorab,dateien,dauer,lang,start,A,get ac(){return ac},alle:()=>Object.fromEntries([...Object.keys(G),...Object.keys(UEB),...Object.keys(CHECK.T).map(k=>'k_'+k),...REZ.map(r=>'r_'+r.id)].map(d=>{const L=Object.entries(teile(d));return[d,[summe(L.map(x=>x[1]).join('|')),L,UEB[d]?.m||'']]}))}})();

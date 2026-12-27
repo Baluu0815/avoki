@@ -7,10 +7,10 @@ const LAUF={warm:['Warm gehen','geh','Geh zügig los und werde locker.'],geh:['G
 const laufK=k=>{const s=P?.ses||{};return s.kind==='geh'&&/^(aus|geh)$/.test(k)?k+'G':s.title==='Sprints'&&k==='warm'?'warmS':k},lauf=k=>LAUF[laufK(k)];
 function steps(s){
  const o=[],hl=x=>x.halt!=null?{halt:x.halt}:{},tm=(id,sec,ph,ex={})=>{const e=UEB[id];if(e.side)for(const sd of['l','r'])o.push({t:'zeit',id,s:sec,ph,sd,q:seiteT(id,sd),...ex});else o.push({t:'zeit',id,s:sec,ph,...ex})};
- const ps=(sec,fix)=>o.push({t:'pause',s:sec,fix});
+ const ps=sec=>o.push({t:'pause',s:sec});
  // Gleichgewicht: frisch nach dem Aufwärmen, beim Gehen und Laufen danach
  const bal=()=>{if(s.bal?.length)s.bal.forEach(x=>{ps(12);tm(x.id,x.s,'Gleichgewicht',hl(x))})};
- if(!s.seg&&s.warm.length)ps(8,1);s.warm.forEach(x=>{tm(x.id,x.s,'Aufwärmen')});if(!s.seg)bal();
+ if(!s.seg&&s.warm.length)ps(12);s.warm.forEach(x=>{tm(x.id,x.s,'Aufwärmen')});if(!s.seg)bal();
  if(s.seg){s.seg.forEach(x=>o.push({t:'lauf',k:x.t,s:x.s,ph:s.kind==='geh'?'Gehen':'Laufen'}));bal()}
  else if(s.rounds){ps(10);for(let r=1;r<=s.rounds;r++){s.main.forEach((x,i)=>{tm(x.id,x.s,`Runde ${r} von ${s.rounds}`);if(i<s.main.length-1)ps(x.rest)});if(r<s.rounds)ps(45)}ps(15)}
  else if(s.kind==='mob'){for(let r=1;r<=(s.mr||1);r++)s.main.forEach((x,i)=>{ps(!o.length||r>1&&!i?10:6);tm(x.id,x.s,s.mr>1?`Runde ${r} von ${s.mr}`:'Beweglichkeit')})}
@@ -31,16 +31,20 @@ const neu=(n,i=P.i)=>!!n?.id&&!P.steps.slice(0,i).some(x=>x.id===n.id),tipp=n=>n
 const satzN=s=>((s.set||1)-1+(s.sd==='r'?1:0))%3,satz=s=>UEB[s.id].c[satzN(s)],blase=(t,h)=>AVO.sagt('',`${h?`<p><b>${h}</b></p>`:''}<p id="sag">${t}</p>`,{s:'ob'});
 const HOER=()=>H.set().voice?`<small>Hörst du mich nicht? ${ios()?'Schalte am iPhone den Lautlos-Modus aus.':'Stell dein Handy lauter.'}</small>`:'';
 const HB='<button class="hilf" data-a="plhilf" aria-label="So geht die Übung richtig">?</button>';
+// Welche Fassung Avoki sagt, wechselt von Training zu Training. In jeder zweiten Pause lobt sie
+const PAUSE=['p0','p1','p0','p2','p0','p4','p0','p3'],fas=()=>P.t0%3;
+// Endspurt: Bei langen, anstrengenden Teilen feuert sie zehn Sekunden vor dem Ende an
+const spurt=s=>s.s>=40&&(s.t==='lauf'?/^(schnell|sprint|zueg)$/.test(s.k):s.t==='zeit'&&!/^(mob|bal)$/.test(UEB[s.id].m)),spurtT=()=>['a','e'+(P.i+fas())%3],halbT=()=>['a','halb'+(P.hz||0)%2];
 // Was Avoki zu Schritt i sagt: eine Liste aus fertigen Sätzen
 function ansage(i){const s=P.steps[i];if(!s)return null;
- if(s.t==='pause'){const n=nxt(i);if(!n||i&&s.s<10)return null;const L=[['a',i?['p0','p1','p0','p2'][P.steps.slice(0,i).filter(x=>x.t==='pause').length%4]:'bereit'],n.id?[n.id,'a']:['l',laufK(n.k)]],t=[n.id,'t'];
+ if(s.t==='pause'){const n=nxt(i);if(!n||i&&s.s<10)return null;const L=[['a',i?PAUSE[P.steps.slice(0,i).filter(x=>x.t==='pause').length%8]:'b'+fas()],n.id?[n.id,'a']:['l',laufK(n.k)]],t=[n.id,'t'];
   // Der Tipp kommt nur dazu, wenn er noch in die Pause passt. Zur Halbzeit hört man ihn auch
   return neu(n,i)&&STIMME.lang([...L,t])<s.s-.6?[...L,t]:L}
  if(s.t==='lauf'){const k=laufK(s.k);return[['l',k],STIMME.dauer(s.s),!P.steps.slice(0,i).some(x=>x.k===s.k)&&['l',k+'_']]}
  const h=s.halt!=null&&['a','h'+s.halt];
  if(s.t==='wdh')return[[s.id,'n'],['w',(UEB[s.id].side?'s':'')+s.r],h&&s.set===1?h:s.set>1&&[s.id,'c'+satzN(s)]];
  return[[s.id,s.sd||'n'],h&&s.sd!=='r'&&h,STIMME.dauer(s.s)]}
-const bald=()=>{const L=[];for(let i=P.i+1;i<P.steps.length&&i<P.i+4;i++)L.push(...(ansage(i)||[]).filter(Boolean));const s=P.steps[P.i];if(s?.t==='zeit')L.push([s.id,'t']);L.push(['a','fertig'],['a','halb']);STIMME.bald(L)};
+const bald=()=>{const L=[];for(let i=P.i+1;i<P.steps.length&&i<P.i+4;i++)L.push(...(ansage(i)||[]).filter(Boolean));const s=P.steps[P.i];if(s?.t==='zeit')L.push([s.id,'t']);if(s&&spurt(s))L.push(spurtT());if(s?.t==='lauf')L.push(halbT());L.push(['a','f'+fas()]);STIMME.bald(L)};
 function enter(i,from,quiet){P.i=i;const s=P.steps[i];P.b=0;if(!s)return finish();if(s.t!=='wdh')P.end=(from||Date.now())+s.s*1000;P.left=s.s*1000;if(!quiet){beep(s.t==='pause'?520:1040,.25);sag(ansage(i),1);if(H.set().voice)bald()}save();draw()}
 // P.gz: Sekunden je Laufteil, für die Rechnung am Schluss
 const merk=(s,t)=>{if(s.t!=='pause'&&P.ses.seg){const g=P.gz=P.gz||{},k=s.t==='lauf'?s.k:'';g[k]=Math.round((g[k]||0)+t)}return t};
@@ -53,7 +57,9 @@ function next(user){const s=P.steps[P.i];if(!s)return;const now=Date.now();if(s.
 function back(){P.paused=false;let i=P.i-1;while(i>0&&P.steps[i].t==='pause')i--;enter(Math.max(0,i))}
 function tick(){if(!P||P.paused)return;const s=P.steps[P.i];if(!s||s.t==='wdh')return;const l=(P.end-Date.now())/1000;if(l<=0)return next();
  const c=Math.ceil(l);if(c<=3&&P.b!==c){P.b=c;beep(700,.1)}
- if(s.t==='lauf'&&s.s>=240&&!P.half&&c===Math.floor(s.s/2)){P.half=1;sag([['a','halb']])}if(c<s.s/2-3)P.half=0;
+ if(s.t==='lauf'&&s.s>=240&&!P.half&&c===Math.floor(s.s/2)){P.half=1;sag([halbT()]);P.hz=(P.hz||0)+1}if(c<s.s/2-3)P.half=0;
+ // Höchstens alle zweieinhalb Minuten, sonst nervt es
+ if(c===10&&spurt(s)&&Date.now()-(P.an||0)>15e4){P.an=Date.now();sag([spurtT()])}
  // Zur Halbzeit bessert Avoki einmal pro Übung aus
  if(s.t==='zeit'&&s.s>=30&&c===Math.floor(s.s/2)&&P.aus!==s.id){P.aus=s.id;const T=tippZu(s.id),q=document.getElementById('sag');sag([[s.id,'t']]);if(q)q.textContent=T}
  const z=document.getElementById('zahl');if(z){z.textContent=mm(l)}mess()}
@@ -82,5 +88,5 @@ function start(ses,h,old){H=h;STIMME.an();if(h.set().voice)STIMME.vorab(STIMME.d
  P=old?{...old,steps:steps(ses),ses}:{ses,steps:steps(ses),i:0,t0:Date.now(),act:0};lock();clearInterval(timer);timer=setInterval(tick,200);
  if(ses.seg)gps();if(old){P.paused=true;draw()}else enter(0)}
 function stop(){clearInterval(timer);if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null}try{wl?.release()}catch{}wl=null;STIMME.still();if(P.fix)luecke();const p=P,s=p.steps[p.i];if(s&&(s.t==='zeit'||s.t==='lauf'))p.act=(p.act||0)+merk(s,weit(s));P=null;return p}
-function finish(){beep(1320,.5);sag([['a','fertig']],1);if(P.fix)luecke();const p=P;clearInterval(timer);if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null}try{wl?.release()}catch{}P=null;H.done(p)}
+function finish(){beep(1320,.5);sag([['a','f'+fas()]],1);if(P.fix)luecke();const p=P;clearInterval(timer);if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null}try{wl?.release()}catch{}P=null;H.done(p)}
 return{start,stop,hilf(){const s=P?.steps[P.i];return s?.id||(s?.t==='pause'&&nxt()?.id)||''},next:()=>next(true),back,pause,plus(){P.end+=15000;P.left+=15000;P.steps[P.i]={...P.steps[P.i],s:P.steps[P.i].s+15};tick()},draw,steps,mm,LAUF,get on(){return!!P},get sek(){const s=P.steps[P.i];return(P.act||0)+(s&&(s.t==='zeit'||s.t==='lauf')?weit(s):0)},get p(){return P}}})();
