@@ -50,6 +50,7 @@ def zeile(datei, teil, text, gruppe=''):
     if datei == 'a': return ('[cheerfully] ' if teil == 'p0' or teil in ('h0', 'h1', 'h2', 'h3') else '[excited] ') + t
     if datei == 'l' and teil in ('lauf', 'schnell', 'zueg', 'sprint', 'gehG', 'warmS'): return '[excited] ' + ruf(t)
     if datei in ('w', 's', 'm', 'l') or datei[:2] in ('r_', 'k_'): return '[cheerfully] ' + t
+    if datei == 'fa': return {'z': '[warmly] ', 'a2': '[happily] ', 'a3': '[happily] '}.get(teil, '[cheerfully] ' if teil in ('a4', 'a6', 'a7', 'a8', 'b1', 'b7') else '[excited] ') + t
     if datei == 'atem' and teil != 'a': return '[warmly] ' + t
     if teil == 'a': return '[excited] ' + ruf(t)
     if ruhig: return '[cheerfully] ' + t

@@ -43,7 +43,7 @@ Die Skripte haben einen gemeinsamen Namensraum und keinen Build-Schritt. Zum Aus
 
 ## Avokis Stimme
 
-Die Ansagen sind Aufnahmen, eine MP3 je Übung, dazu Gruppen für Zeiten, Wiederholungen und Laufteile. Das Handy lädt nur, was die nächsten Trainings brauchen. Die Texte stehen in `stimme.js`, `uebungen.js`, `training.js`, `check.js` und `essen.js`. `stimme/zeiten.js` merkt sich zu jeder Datei eine Prüfsumme der Texte: Ändert sich ein Text, spricht dort die Stimme des Handys, bis die Datei neu aufgenommen ist. Wie das geht, steht oben in `werkzeug/stimme.py`.
+Die Ansagen sind Aufnahmen, eine MP3 je Übung, dazu Gruppen für Zeiten, Wiederholungen, Laufteile und das Fasten. Das Handy lädt nur, was die nächsten Trainings brauchen, und die Sätze zum Fasten, wenn es eingeschaltet ist. Die Texte stehen in `stimme.js`, `uebungen.js`, `training.js`, `check.js`, `essen.js` und `fasten.js`. `stimme/zeiten.js` merkt sich zu jeder Datei eine Prüfsumme der Texte: Ändert sich ein Text, spricht dort die Stimme des Handys, bis die Datei neu aufgenommen ist. Wie das geht, steht oben in `werkzeug/stimme.py`.
 
 ## Fachliche Grundlagen
 

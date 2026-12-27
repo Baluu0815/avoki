@@ -20,7 +20,9 @@ const G={
  w:()=>({...reihe(3,20,n=>[n,n+' Wiederholungen.']),...reihe(3,20,n=>['s'+n,n+' Wiederholungen je Seite.'])}),
  s:()=>reihe(10,59,n=>[n,n+' Sekunden.']),
  m:()=>({...reihe(6,29,n=>[n*10,minT(n*10)]),...reihe(5,60,n=>[n*60,minT(n*60)])}),
- l:()=>Object.fromEntries(Object.entries(TR.LAUF).flatMap(([k,x])=>[[k,x[0]+'.'],[k+'_',x[2]]]))};
+ l:()=>Object.fromEntries(Object.entries(TR.LAUF).flatMap(([k,x])=>[[k,x[0]+'.'],[k+'_',x[2]]])),
+ // Beim Fasten gemeinsam durchhalten
+ fa:()=>FAST.SAGT};
 const schritte=L=>Object.fromEntries(L.map((c,i)=>['c'+i,c]));
 const T={},teile=d=>T[d]??=G[d]?G[d]():d.startsWith('r_')?schritte(REZ.find(r=>r.id===d.slice(2)).s):d.startsWith('k_')?schritte(CHECK.T[d.slice(2)].c):(e=>({a:`Als Nächstes: ${e.n}.`,t:`Achte darauf: ${tippZu(d)}`,n:e.n+'.',...(e.side?{l:`${e.n}, ${seiteT(d,'l')}.`,r:`${e.n}, ${seiteT(d,'r')}.`}:{}),...schritte(e.c)}))(UEB[d]);
 const text=([d,k,t])=>t??teile(d)[k]??'';
@@ -70,4 +72,4 @@ if(typeof document!=='undefined')document.addEventListener('visibilitychange',()
 // Beim Öffnen: Aufnahmen wegräumen, die es nicht mehr gibt
 const start=async()=>{try{if(typeof caches==='undefined'||!await caches.has(LAGER))return;const c=await caches.open(LAGER),da=new Set(Object.keys(STZ).filter(d=>d!=='v').map(adr));for(const r of await c.keys())if(!da.has(r.url))await c.delete(r)}catch{}};
 const A={stimme(v){S.set.stimme=v;save();paint();sag([['a','probe']])}};
-return{kann,an,sag,vorlesen,still,bald,vorab,dateien,dauer,lang,start,A,get ac(){return ac},alle:()=>Object.fromEntries([...Object.keys(G),...Object.keys(UEB),...Object.keys(CHECK.T).map(k=>'k_'+k),...REZ.map(r=>'r_'+r.id)].map(d=>{const L=Object.entries(teile(d));return[d,[summe(L.map(x=>x[1]).join('|')),L,UEB[d]?.m||'']]}))}})();
+return{kann,an,sag,text,vorlesen,still,bald,vorab,dateien,dauer,lang,start,A,get ac(){return ac},alle:()=>Object.fromEntries([...Object.keys(G),...Object.keys(UEB),...Object.keys(CHECK.T).map(k=>'k_'+k),...REZ.map(r=>'r_'+r.id)].map(d=>{const L=Object.entries(teile(d));return[d,[summe(L.map(x=>x[1]).join('|')),L,UEB[d]?.m||'']]}))}})();

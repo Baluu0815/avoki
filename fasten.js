@@ -144,7 +144,7 @@ function vHunger(st){
  const F=S.fast,l=(S.water[today()]||0)*.25;
  return['Ich habe Hunger',`${AVO.sagt('steh',`<p><b>Das schaffen wir zusammen!</b></p><p>Hunger kommt in Wellen. Oft wird er nach 10 bis 20 Minuten von selbst kleiner.</p>${F?.g?`<p>Denk daran, warum du das machst: „${esc(F.g)}“</p>`:''}`)}
  ${L?.k==='fasten'?`<p class="faz" style="margin:20px 0 14px"><b data-fr>${nochT(L)}</b><span>${hin(Math.floor(min(L.a,new Date())/60))}</span></p>`:'<p style="margin:20px 0 14px">Heute darfst du ja eine Kleinigkeit essen. Gemüse, klare Suppe, ein Ei oder Skyr machen satt und haben wenig Kalorien.</p>'}
- <button class="opt" data-a="fasbeg"><span><b>Zehn Minuten mit mir durchhalten</b><small>Wir atmen ruhig, bis die Welle vorbei ist</small></span></button>
+ <button class="opt" data-a="fasbeg"><span><b>Zehn Minuten mit mir durchhalten</b><small>${S.set.voice&&STIMME.kann?'Wir atmen ruhig, und ich rede dir gut zu':'Wir atmen ruhig, bis die Welle vorbei ist'}</small></span></button>
  <button class="opt${st.w?' gut':''}" data-a="faswas"><span><b>${st.w?'Gut gemacht! Noch ein Glas?':'Ein Glas Wasser trinken'}</b><small>${st.w?`Heute schon ${num(l,2)} Liter, ist bei Wasser eingetragen`:'Ich trage es gleich bei Wasser ein'}</small></span></button>
  <button class="opt" data-a="kurz" data-v="mob|5"><span><b>Fünf Minuten dehnen</b><small>Bringt dich auf andere Gedanken</small></span></button>
  ${PLAN.darf('geh',S.p)?'<button class="opt" data-a="kurz" data-v="geh|5"><span><b>Einmal um den Block</b><small>Fünf Minuten an der frischen Luft</small></span></button>':''}
@@ -156,18 +156,28 @@ const vWeh=()=>['Dann hören wir auf',`${AVO.sagt('halt','<p><b>Iss und trink je
 
 // ---------- Zehn Minuten zusammen: ein ruhiger Kreis zum Atmen, vier Sekunden ein, sechs aus
 const BEG=10*60,ATEM=1e4;
-const SAETZE=()=>['Ich bleib bei dir. Zehn Minuten, dann schauen wir weiter.','Trink einen Schluck Wasser.','Lass die Schultern locker und atme mit mir.','Hunger kommt wie eine Welle. Er wird stark, und dann wird er wieder kleiner.','Schau kurz aus dem Fenster. Was siehst du gerade?','Die Hälfte ist geschafft. Weiter so!',S.fast?.g?`Denk daran, warum du das machst: „${esc(S.fast.g)}“`:'Du machst das für dich. Darauf darfst du stolz sein.','Steh kurz auf und streck dich, ganz nach oben.','Merkst du es? Meistens wird es jetzt schon leichter.','Gleich geschafft, bleib dran!'];
-let uhrB=0,wl=null;
-const mmss=s=>`${Math.floor(s/60)}:${z2(s%60)}`,ton=k=>S.set.voice&&STIMME.sag([['a',k]]);
+// Jede Minute sagt sie einen Satz, zwei Runden im Wechsel. Die Sätze sind aufgenommen: Wer einen ändert, nimmt ihn neu auf (werkzeug/stimme.py)
+const SAGT={a0:'Ich bleib bei dir. Zehn Minuten, dann schauen wir weiter.',a1:'Trink einen Schluck Wasser.',a2:'Lass die Schultern locker und atme mit mir.',a3:'Hunger ist wie eine Welle. Er wird stark und dann wieder kleiner.',a4:'Schau kurz aus dem Fenster. Was siehst du?',
+ a6:'Du machst das für dich. Darauf darfst du stolz sein.',g:'Denk daran, warum du das machst.',a7:'Steh kurz auf und streck dich ganz nach oben.',a8:'Merkst du es? Meistens wird es jetzt schon leichter.',
+ b0:'Da bin ich! Diese zehn Minuten schaffen wir zusammen.',b1:'Mach dir einen Tee, ganz ohne Zucker.',b3:'Auch diese Welle geht vorbei. Ich bin bei dir!',b4:'Summ dein Lieblingslied. Das macht gute Laune!',b6:'Du bist stärker, als du denkst.',b7:'Geh ein paar Schritte, das lenkt ab.',b8:'Nur noch zwei Minuten, das schaffst du!',
+ z:'Zehn Minuten geschafft! Ist es jetzt leichter?',s:'Stark! Ich bin stolz auf dich!'};
+const RUNDEN=['a0 a1 a2 a3 a4 halb0 a6 a7 a8 e0','b0 b1 a2 b3 b4 halb1 b6 b7 b8 e2'].map(x=>x.split(' ')),wo=k=>[SAGT[k]?'fa':'a',k];
+const runde=()=>RUNDEN[(tagN()+nrB++)%2].map(k=>k==='a6'&&S.fast?.g?'g':k),sagtB=k=>k==='g'?`${SAGT.g.slice(0,-1)}: „${esc(S.fast.g)}“`:STIMME.text(wo(k));
+let uhrB=0,wl=null,nrB=0;
+const mmss=s=>`${Math.floor(s/60)}:${z2(s%60)}`,ton=k=>S.set.voice&&STIMME.sag([wo(k)]);
+// Aufnahmen schon holen, damit sie auch ohne Netz da sind
+const hol=()=>{if(S.set.voice&&an())STIMME.vorab(['fa','a'])},bereit=st=>STIMME.bald([...st.S,'z','s','f0'].map(wo));
+const tonI=()=>ic(S.set.voice?'laut':'stumm'),tonN=()=>`Stimme ${S.set.voice?'aus':'ein'}schalten`,tonK=()=>STIMME.kann&&!hier().fertig?`<button class="ib" data-a="faston" aria-label="${tonN()}">${tonI()}</button>`:'';
 function vBeg(st){
- if(st.fertig){const L=lage();return['Geschafft!',`${AVO.sagt('jubel',`<p><b>Zehn Minuten geschafft!</b></p><p>Ist es jetzt leichter?${L?.k!=='fasten'?'':min(new Date(),L.b)<=240?` Bis ${uhr(L.b)} sind es nur noch ${std(Math.max(1,min(new Date(),L.b)))}.`:' Den Rest schaffen wir auch noch.'}</p>`)}<div class="fuss"><button class="btn gr" data-a="fasweit">Ja, ich halte weiter durch</button><button class="btn zwei" style="margin-top:10px" data-a="fasbeg" data-v="1">Noch einmal zehn Minuten</button>${L?.k==='fasten'?'<p style="text-align:center;margin:4px 0 0"><button class="lk" data-a="fasiss">Ich esse jetzt</button></p>':''}</div>`]}
+ if(st.fertig){const L=lage();if(L?.k==='offen')return['Du darfst essen',`${AVO.sagt('jubel',`<p><b>${TXT[1]}</b></p><p>Deine Pause ist um. Iss dich in Ruhe satt.</p>`)}<div class="fuss"><button class="btn gr" data-a="fasheim">Weiter</button></div>`];return['Geschafft!',`${AVO.sagt('jubel',`<p><b>Zehn Minuten geschafft!</b></p><p>Ist es jetzt leichter?${L?.k!=='fasten'?'':min(new Date(),L.b)<=240?` Bis ${uhr(L.b)} sind es nur noch ${std(Math.max(1,min(new Date(),L.b)))}.`:' Den Rest schaffen wir auch noch.'}</p>`)}<div class="fuss"><button class="btn gr" data-a="fasweit">Ja, ich halte weiter durch</button><button class="btn zwei" style="margin-top:10px" data-a="fasbeg" data-v="1">Noch einmal zehn Minuten</button>${L?.k==='fasten'?'<p style="text-align:center;margin:4px 0 0"><button class="lk" data-a="fasiss">Ich esse jetzt</button></p>':''}</div>`]}
  return['Zehn Minuten',`<div class="fbe"><div class="atm" style="animation-delay:-${(Date.now()-st.t0)%ATEM}ms">${AVO.svg('steh')}</div><p class="fbt" data-ba aria-hidden="true"></p><p class="zahl" data-bz role="timer"></p><p class="fbs" data-bs role="status"></p></div><div class="fuss"><button class="btn zwei" data-a="zu">Es geht schon wieder</button></div>`]}
 function begT(){
  const st=hier();if(!st?.beg||st.fertig){clearInterval(uhrB);uhrB=0;wl?.release?.().catch?.(()=>{});wl=null;return}
- const t=(Date.now()-st.t0)/1000,l=Math.ceil(BEG-t);if(l<=0){st.fertig=1;paint();ton('f1');navigator.vibrate?.(200);return begT()}
- const S1=(q,x)=>{const e=$(q);if(e&&e.dataset.x!==x){e.dataset.x=x;e.innerHTML=x}},i=Math.min(9,Math.floor(t/60));S1('[data-bz]',mmss(l));S1('[data-ba]',(t*1000%ATEM)<4000?'Einatmen':'Ausatmen');S1('[data-bs]',st.S[i]);
- if(st.i!==i){if(i===5)ton('halb0');if(i===9)ton('e0');st.i=i}}
-function begl(){const st={beg:1,t0:Date.now(),S:SAETZE(),i:0},alt=hier()?.beg;if(alt){ovs[ovs.length-1]=blatt(st,vBeg);paint()}else sheet(blatt(st,vBeg));ton('b2');navigator.wakeLock?.request('screen').then(x=>{wl=x}).catch(()=>{});clearInterval(uhrB);uhrB=setInterval(begT,250);begT()}
+ // Ist die Pause vorher um, hören wir da auf
+ const n=Date.now(),t=(n-st.t0)/1000,l=Math.ceil(BEG-t),r=st.bis?Math.min(l,Math.ceil((st.bis-n)/1000)):l;if(r<=0){st.fertig=1;paint();if(r>-90)ton(lage()?.k==='offen'?'f0':'z');navigator.vibrate?.(200);return begT()}
+ const S1=(q,x)=>{const e=$(q);if(e&&e.dataset.x!==x){e.dataset.x=x;e.innerHTML=x}},i=Math.min(9,Math.floor(t/60));S1('[data-bz]',mmss(l));S1('[data-ba]',(t*1000%ATEM)<4000?'Einatmen':'Ausatmen');S1('[data-bs]',sagtB(st.S[i]));
+ if(st.i!==i){st.i=i;ton(st.S[i])}}
+function begl(){const L=lage(),st={beg:1,t0:Date.now(),bis:L?.k==='fasten'?+L.b:0,S:runde(),i:-1,kopf:tonK},alt=hier()?.beg;if(alt){ovs[ovs.length-1]=blatt(st,vBeg);paint()}else sheet(blatt(st,vBeg));navigator.wakeLock?.request('screen').then(x=>{wl=x}).catch(()=>{});clearInterval(uhrB);uhrB=setInterval(begT,250);begT();if(S.set.voice)bereit(st)}
 
 // ---------- Einrichten: zuerst fragen, dann System, dann Zeiten
 const ruf=(t,l,n,x)=>`<a class="btn zwei" style="margin-top:14px" href="tel:${t}">${l}: ${n}</a><p class="dim" style="margin:6px 0 0;text-align:center">${x}</p>`;
@@ -273,8 +283,8 @@ function ics(){
 let zuletzt='',bald='',mutD='';
 const kenn=L=>L?L.k+(L.d||''):'';
 function tick(){
- if(!S.p||!an()){zuletzt='';return}const L=lage(),k=kenn(L),F=S.fast,wechsel=zuletzt&&k!==zuletzt,e=$('.fas'),still=$('#player')||$('#dlg');zuletzt=k;
- if(e&&e.dataset.k!==sig(L)&&ruhig())neu();if(wechsel){if(hier()?.hu)paint();if(!still&&L.k==='offen')toast('Geschafft! Du darfst wieder essen.');if(!still&&L.k==='fasten')toast('Ab jetzt machen wir Pause. Ich bin bei dir!');return}
+ if(!S.p||!an()){zuletzt='';return}const L=lage(),k=kenn(L),F=S.fast,wechsel=zuletzt&&k!==zuletzt,e=$('.fas'),b10=hier()?.beg,still=$('#player')||$('#dlg')||b10;zuletzt=k;
+ if(e&&e.dataset.k!==sig(L)&&ruhig())neu();if(wechsel){if(hier()?.hu||b10&&hier().fertig)paint();if(!still&&L.k==='offen')toast('Geschafft! Du darfst wieder essen.');if(!still&&L.k==='fasten')toast('Ab jetzt machen wir Pause. Ich bin bei dir!');return}
  if(F.m.mut&&mutD!==today()&&['fasten','tag'].includes(L.k)&&iso().slice(11)===mutZ(F)){mutD=today();if(!still)toast(mutS(L.b?min(new Date(),L.b):999))}
  if(L.k==='offen'&&F.m.bald&&bald!==L.d&&folgt(L)){const r=min(new Date(),L.b);if(r===F.mb){bald=L.d;if(!still)toast(`Noch ${F.mb} Minuten, dann machen wir Pause`)}}
  if(!L.a)return;document.querySelectorAll('[data-fr]').forEach(e=>{e.textContent=nochT(L)+(e.matches('.fat')?', dann machen wir wieder Pause.':'')});const b=$('.fab');if(b)b.style.setProperty('--q',teil(L).toFixed(4))}
@@ -317,7 +327,7 @@ const A={
   const st=hier(),F=st.f;lies(st);const e=fehl(F);if(e){$('#fa-f').textContent=e;return $('#fa-f').scrollIntoView({block:'center'})}
   if(F.s!=='tage'&&S.p.age>=65&&pause(F)>750&&!F.az&&ja!=='1')return dlg('Hast du das ärztlich besprochen?',`<p style="margin:0">Ab 65 gehen bei langen Pausen leicht Muskeln verloren. 12 Stunden über Nacht reichen völlig.</p><button class="btn gr" data-a="fas12">Dann lieber 12 Stunden</button><button class="btn zwei" data-a="fassp" data-v="1">Ja, das ist besprochen</button><button class="btn zwei" data-a="dzu">Zurück</button>`),$('#dlg').dataset.still=1;
   undlg();if(ja==='1')F.az=1;if(F.w){for(const i in F.w)if(!F.t.includes(+i)||F.w[i].join()===[F.v,F.b].join())delete F.w[i];if(!Object.keys(F.w).length)delete F.w}if(!F.g)delete F.g;
-  if(F.s!=='tage'&&pause(F)<=720)delete F.sa;const erst=!S.fast||S.fast.aus,anders=S.fast&&S.fast.s!==F.s;if(erst||anders){F.c=iso();delete F.h;delete F.x}delete F.aus;S.fast=F;zuletzt='';if(erst)zeig();save();close();toast(erst?'Intervallfasten steht jetzt auf der Startseite':'Gespeichert');if(erst||anders)gleich()},
+  if(F.s!=='tage'&&pause(F)<=720)delete F.sa;const erst=!S.fast||S.fast.aus,anders=S.fast&&S.fast.s!==F.s;if(erst||anders){F.c=iso();delete F.h;delete F.x}delete F.aus;S.fast=F;zuletzt='';if(erst)zeig();save();hol();close();toast(erst?'Intervallfasten steht jetzt auf der Startseite':'Gespeichert');if(erst||anders)gleich()},
  faslos(){const L=lage();setz('h',L.d,0);undlg();neu();toast(S.fast.s==='tage'?'Gut, heute isst du noch normal':'Gut, die nächste Pause machen wir zusammen')},
  fas12(){const F=hier().f;F.s='12:12';delete F.w;delete F.sa;F.v=hm(mi(F.b)-720);undlg();paint();toast('Auf 12 Stunden geändert')},
  fasaus(){const F=S.fast,k=F.kal;undlg();F.aus=1;save();if(hier()?.weh)heim();else neu();toast(k?'Ausgeschaltet. Die Termine im Kalender löschst du dort.':'Fasten ist ausgeschaltet',nein()?null:()=>{delete F.aus;save();neu()})},
@@ -326,7 +336,8 @@ const A={
  fasm(k){const m=S.fast.m;if(m[k])delete m[k];else m[k]=1;save();paint()},fasmb(v){S.fast.mb=+v;save();paint()},
  faskal(){const F=S.fast;if(!Object.keys(F.m).length)return toast('Wähle zuerst aus, woran ich dich erinnern soll');kalender('avoki-fasten.ics',ics());F.kal=stand(F);save();paint()},
  // Während der Pause
- fashu:()=>sheet(blatt({hu:1},vHunger)),faswas(){HEUTE.trink();hier().w=1;paint()},fasweh:()=>sheet(blatt({weh:1},vWeh)),fasbeg:begl,fasweit(){heim();toast('Stark! Ich bin stolz auf dich.')},
+ fashu(){sheet(blatt({hu:1},vHunger));hol()},faswas(){HEUTE.trink();hier().w=1;paint()},fasweh:()=>sheet(blatt({weh:1},vWeh)),fasbeg:begl,fasheim:heim,fasweit(){heim();toast(SAGT.s);ton('s')},
+ faston(_,b){const st=hier();S.set.voice=!S.set.voice;save();b.innerHTML=tonI();b.setAttribute('aria-label',tonN());if(!S.set.voice){STIMME.still();return toast('Stimme aus')}ton(st.S[st.i]);bereit(st);toast(ios()?'Stimme an. Hörst du nichts, schalte den Lautlos-Modus aus.':'Stimme an')},
  faswehok(){const L=lage(),n=new Date();if(L?.k==='fasten')trag(L.d,{...wie(L.a,n,L.p.z)});else if(L?.k==='tag')setz('h',L.d,0);heim();toast('Gut, dass du auf dich achtest. Iss jetzt etwas.')},
  fasiss(){
   const L=lage();if(L?.k!=='fasten')return heim();const n=new Date(),g=min(L.a,n),r=min(n,L.b);if(g>=L.p.z-15)return A.fasjetzt();
@@ -363,4 +374,4 @@ const A={
   if(ok!=null)trag(d,{t:1,ok:+ok});else{const a=$('#fe-a').value,e=$('#fe-e').value;if(!a||!e)return f('Bitte gib beide Uhrzeiten ein.');const E=um(d,e);let s=um(d,a);if(s>=E)s=um(addD(d,-1),a);if(E>new Date())return f('Diese Uhrzeit ist noch nicht da.');const z=eint(d)?.z||S.fast&&S.fast.s!=='tage'&&zeit(d,1)?.z||(S.fast&&S.fast.s!=='tage'?pause(S.fast):720);trag(d,wie(s,E,z))}undlg();neu();toast('Gespeichert')},
  feweg(d){const x=trag(d);undlg();neu();toast('Eintrag gelöscht',()=>{trag(d,x);neu()})}};
 document.addEventListener('input',e=>{if(e.target.id==='fa-m'&&e.target.value&&S.fast){S.fast.mz=e.target.value;save();$('#fa-mf').textContent=mutF(S.fast)}});
-return{A,SY,an,da,darf,nein,laeuft,lage,zeit,regel,karte,zeile,erf,zahl,fuer,tagD,mahl,mzT,leicht,zielT,ics,nam,tick,heil,WISSEN}})();
+return{A,SY,SAGT,hol,an,da,darf,nein,laeuft,lage,zeit,regel,karte,zeile,erf,zahl,fuer,tagD,mahl,mzT,leicht,zielT,ics,nam,tick,heil,WISSEN}})();
