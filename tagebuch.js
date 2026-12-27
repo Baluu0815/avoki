@@ -16,7 +16,7 @@ const blatt=(st,f)=>{const g=()=>f(st);g.st=st;return g},auf=(st,f)=>sheet(blatt
 const fak=(u,x)=>x[0]*x[2]/(u==='p'?1:100),wert=e=>e.v.map(q=>q==null?null:q*fak(e.u,e.x));
 const summe=L=>L.reduce((s,e)=>{wert(e).forEach((q,i)=>s[i]+=q||0);return s},[0,0,0,0,0,0,0,0]);
 const eint=d=>S.tb[d]?.e||[],tagS=d=>S.tb[d]?.s||(eint(d).length?summe(eint(d)):null);
-const sport=d=>S.log.filter(l=>l.d===d).reduce((a,l)=>a+PLAN.burn(l,S.p.kg),HEUTE.kcal(d)),zT=d=>d>=today()||!S.tb[d]?.z?ziel().kcal:S.tb[d].z;
+const sport=d=>HEUTE.trk(d)+HEUTE.kcal(d),zT=d=>d>=today()||!S.tb[d]?.z?ziel().kcal:S.tb[d].z;
 const gerV=g=>summe(g.z).map((q,i)=>i>5&&g.z.some(z=>z.v[i]==null)?null:r1(q/(g.p||1),i>6?2:1));
 const prod=p=>p.pt?p:{...p,pt:[...(p.po?[['Portion',p.po]]:[]),...(p.pk?[['Packung',p.pk]]:[])]};
 // Große Liste mit fast allen Lebensmitteln (naehrwerte.js): wird erst geladen, wenn jemand sucht
@@ -82,7 +82,7 @@ function vTagebuch(){
  <div class="row tasten"><button class="btn gr" data-a="scan">${ic('scan')}Scannen</button><button class="btn zwei" data-a="add" data-v="${jetztM()}|${D}">${ic('lupe')}Suchen</button></div>
  ${n<0&&!E.length&&!alt?'<p class="dim nach">Vergessen? Du kannst jederzeit nachtragen.</p>':''}
  ${liste}
- <section class="mz"><div class="mzk"><h3>Bewegung</h3>${sp?kz(sp):'<span></span>'}${n>0?'<span></span>':plus('bew',D,'Bewegung eintragen')}</div>${L.map(l=>`<button class="ez" data-a="logd" data-v="${l.t}"><span><b>${esc(l.title)}</b><small>${l.min} Min.${l.km?', '+num(l.km,2)+' km':''}</small></span>${kz(PLAN.burn(l,S.p.kg))}${ic('vor')}</button>`).join('')}${n>0?'':S.schritt[D]?`<button class="ez" data-a="schr" data-v="${D}"><span><b>Schritte</b><small>${num(S.schritt[D],0)}</small></span>${kz(HEUTE.kcal(D))}${ic('vor')}</button>`:`<button class="idee" data-a="schr" data-v="${D}"><small><i>Schritte von deiner Uhr eintragen</i></small>${ic('vor')}</button>`}</section>
+ <section class="mz"><div class="mzk"><h3>Bewegung</h3>${sp?kz(sp):'<span></span>'}${n>0?'<span></span>':plus('bew',D,'Bewegung eintragen')}</div>${L.map(l=>`<button class="ez" data-a="logd" data-v="${l.t}"><span><b>${esc(l.title)}</b><small>${l.min} Min.${l.km?', '+num(l.km,2)+' km':''}</small></span>${kz(PLAN.burn(l,S.p.kg))}${ic('vor')}</button>`).join('')}${n>0?'':HEUTE.hat(D)?`<button class="ez" data-a="schr" data-v="${D}"><span><b>Schritte</b><small>${S.schritt[D]?num(S.schritt[D],0):'kcal selbst eingetragen'}</small></span>${kz(HEUTE.kcal(D))}${ic('vor')}</button>`:`<button class="idee" data-a="schr" data-v="${D}"><small><i>Schritte von deiner Uhr eintragen</i></small>${ic('vor')}</button>`}</section>
  <div class="mehr">${mz()||n<0?'':`<details><summary><b>Ideen für ${n?'diesen Tag':'heute'}</b>${ic('vor')}</summary>${Object.keys(SN).map(k=>idee(k,D,M[k])).join('')}</details>`}<button data-a="ziel"><b>Tagesziel und Makros</b>${ic('vor')}</button><button data-a="eink"><b>Einkaufsliste</b>${ic('vor')}</button><button data-a="sup"><b>Supplemente: Was bringt etwas?</b>${ic('vor')}</button></div>
  <p class="dim" style="margin:22px 0 8px">Ansicht</p><div class="chips">${[['mz','Nach Mahlzeiten'],['liste','Einfach als Liste']].map(q=>`<button class="chip" data-a="tbart" data-v="${q[0]}" aria-pressed="${S.p.tb===q[0]}">${q[1]}</button>`).join('')}</div>`}
 function vIdeen(){
